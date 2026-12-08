@@ -5,17 +5,18 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class LoginController extends Controller
 {
-    public function show(): View
+    public function show(): Response
     {
-        return view('auth.login');
+        // Que el navegador no guarde esta pantalla en caché (ni el correo escrito)
+        return response()->view('auth.login')->header('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     }
 
     public function login(Request $request): RedirectResponse
@@ -36,7 +37,8 @@ class LoginController extends Controller
             ]);
         }
 
-        if (! Auth::attempt([...$credentials, 'active' => true], $request->boolean('remember'))) {
+        // Sin «mantener sesión iniciada»: no se deja ninguna cookie que recuerde al usuario
+        if (! Auth::attempt([...$credentials, 'active' => true], false)) {
             RateLimiter::hit($key, 60);
 
             throw ValidationException::withMessages([

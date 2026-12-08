@@ -19,7 +19,8 @@
             <p class="mt-1 text-sm text-slate-300">Control de actividades y asistencia</p>
         </div>
 
-        <form method="POST" action="{{ route('login.attempt') }}" class="card space-y-4 p-6">
+        {{-- Sin autocompletar: el navegador no debe guardar ni sugerir usuarios en este equipo --}}
+        <form method="POST" action="{{ route('login.attempt') }}" class="card space-y-4 p-6" autocomplete="off">
             @csrf
 
             @if ($errors->any())
@@ -30,18 +31,13 @@
 
             <div>
                 <label for="email" class="label">Correo</label>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username" class="input">
+                <input id="email" name="email" type="email" required autofocus autocomplete="off" autocapitalize="none" spellcheck="false" class="input">
             </div>
 
             <div>
                 <label for="password" class="label">Contraseña</label>
-                <input id="password" name="password" type="password" required autocomplete="current-password" class="input">
+                <input id="password" name="password" type="password" required autocomplete="new-password" class="input">
             </div>
-
-            <label class="flex items-center gap-2 text-sm text-slate-600">
-                <input type="checkbox" name="remember" class="size-4 rounded border-slate-300 text-brand-600">
-                Mantener sesión iniciada
-            </label>
 
             <button class="btn btn-primary w-full">Entrar</button>
         </form>

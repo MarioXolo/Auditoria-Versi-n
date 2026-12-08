@@ -14,7 +14,7 @@ Desde la versión 3 ya no existe el rol Empleado: esas cuentas se desactivaron y
 
 ## Módulos de esta versión
 
-- **Inicio de sesión** con bloqueo tras 5 intentos fallidos por minuto. Los usuarios desactivados no pueden entrar.
+- **Inicio de sesión** con bloqueo tras 5 intentos fallidos por minuto. Los usuarios desactivados no pueden entrar. La pantalla no guarda ni sugiere usuarios (sin autocompletar ni «Mantener sesión iniciada»): cada vez se escriben correo y contraseña.
 - **Usuarios y equipos** (solo administrador). Cada equipo tiene un encargado.
 - **Actividades**: el formulario pide, en orden, ID automático por equipo (el equipo 1 lleva ID1.0001, ID1.0002…; el equipo 2, ID2.0001…), tipo de actividad y comunidad (de la lista o escritos a mano; lo escrito se agrega al catálogo), persona asignada, evidencia (fotografía o texto), fecha de inicio y fecha de fin. Se buscan por folio, tipo o comunidad y se filtran por estado, tipo, comunidad, persona, equipo y vencidas (fecha de fin pasada sin marcar).
 - **Calendario**: vista mensual de las actividades (por fecha de inicio o todos los días que duran), con filtros por equipo, persona, tipo, comunidad y estado. El botón «Imprimir / PDF» genera un reporte para directivos: el calendario en una hoja horizontal y el detalle de actividades en las siguientes.
