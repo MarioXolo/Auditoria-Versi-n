@@ -47,8 +47,8 @@
                 <option value="{{ $value }}" @selected($period === (string) $value)>{{ $label }}</option>
             @endforeach
         </select>
-        <select name="area" class="input w-auto" onchange="this.form.submit()" aria-label="Área que encomendó">
-            <option value="">Todas las áreas</option>
+        <select name="area" class="input w-auto" onchange="this.form.submit()" aria-label="Puesto que asignó">
+            <option value="">Todos los puestos</option>
             @foreach ($areas as $a)
                 <option value="{{ $a }}" @selected($area === $a)>{{ $a }}</option>
             @endforeach

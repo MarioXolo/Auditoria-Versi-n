@@ -115,7 +115,14 @@ class User extends Authenticatable
     }
 
     /**
-     * Cómo lo ve un encargado cuando le asignan algo: el área del gerente («Técnica»),
+     * Los 4 puestos que hay debajo del administrador. Cada gerente tiene uno, y es lo único
+     * que ve un encargado cuando le asignan o le aprueban algo («Asignada por Territorial»).
+     * Los usuarios los crea el administrador a mano; aquí solo quedan los puestos.
+     */
+    public const PUESTOS = ['Coordinación', 'Territorial', 'Secretaría Técnica', 'Agenda del Presidente'];
+
+    /**
+     * Cómo lo ve un encargado cuando le asignan algo: el puesto del gerente («Territorial»),
      * no su nombre. Administración para el admin.
      */
     public function areaLabel(): string
@@ -125,6 +132,12 @@ class User extends Authenticatable
             Role::Gerente => 'Gerencia',
             default => $this->name,
         };
+    }
+
+    /** «Juanita Pérez (Secretaría Técnica)»: como lo ven gerentes y admin. */
+    public function nameWithPuesto(): string
+    {
+        return $this->name.($this->area ? ' ('.$this->area.')' : '');
     }
 
     public function isGerente(): bool

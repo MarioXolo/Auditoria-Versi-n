@@ -46,7 +46,7 @@ Las fotos y evidencias se guardan en `storage/app/private` y solo se muestran a 
 ### Encargados con número propio y área de los gerentes (sin equipos)
 
 - Ya no se usan los equipos. Cada **encargado** recibe al crearse el siguiente número (ID1, ID2…) y sus actividades llevan folio `ID{número}.0001`, `.0002`… (las actividades anteriores conservan su folio). El encargado carga sus propias actividades y un gerente o el admin también se las puede cargar; un encargado nunca ve las de otros.
-- Cada **gerente** tiene un **área** (Coordinación, Territorial, Técnica, Agenda), obligatoria en su usuario. Cuando le asigna una actividad a un encargado, este ve «Técnica te encomendó esta actividad» y «marcada por Técnica», no el nombre. Gerentes y admin sí ven el nombre con su área.
+- Debajo del administrador hay **4 puestos fijos**: Coordinación, Territorial, Secretaría Técnica y Agenda del Presidente. No se precarga ningún usuario: el administrador crea cada cuenta a mano con rol Gerente y elige su puesto de la lista (obligatorio). Cuando un gerente le asigna una actividad a un encargado, este solo ve el puesto: «Asignada por Territorial»; y cuando se la aprueba (✓ Concluido), «Aprobada por Territorial» (con ✗, «No completada · marcada por Territorial»). Gerentes y admin sí ven el nombre con su puesto.
 
 ### Tipos de actividad privados
 
@@ -192,7 +192,7 @@ Paneles nuevos (todo automático, `App\Services\DashboardPulse` y `DashboardMetr
 - **Filtros**: por área (lo que encomendaron sus gerentes) y por encargado (ID). Sustituyen al filtro de equipos.
 - **Cuaderno Maestro**: semáforo de las hojas con las que están en rojo/amarillo, votos identificados vs. meta, promotores y días al cierre (2 jun 2027).
 - **Próximos 7 días**: actividades que vencen, eventos de campaña, eventos por reportar al IEEQ y Agenda del Presidente (admin y gerentes).
-- **Cumplimiento por área**: Coordinación, Territorial, Técnica, Agenda, Administración y lo que se cargó cada encargado.
+- **Cumplimiento por puesto**: Coordinación, Territorial, Secretaría Técnica, Agenda del Presidente, Administración y lo que se cargó cada encargado.
 - **Control de ubicación**: % comprobadas (GPS + a mano), fuera del radio y sin validar.
 - **Encargados sin movimiento** (`ALERTA_DIAS_SIN_MOVIMIENTO`, 5 días), **comunidades olvidadas** (`ALERTA_DIAS_COMUNIDAD_OLVIDADA`, 15 días) y **compromisos de minutas vencidos**.
 - En el dashboard del encargado, «Me las asignaron» muestra el área, no el nombre del gerente.

@@ -138,11 +138,11 @@
     </section>
 </div>
 
-{{-- 2. Cumplimiento por área + control de ubicación --}}
+{{-- 2. Cumplimiento por puesto + control de ubicación --}}
 <div class="mt-6 grid gap-6 lg:grid-cols-3">
     <section class="card overflow-hidden lg:col-span-2" aria-labelledby="pulso-areas">
         <div class="border-b border-slate-200 px-5 py-4">
-            <h2 id="pulso-areas" class="font-semibold">Cumplimiento por área</h2>
+            <h2 id="pulso-areas" class="font-semibold">Cumplimiento por puesto</h2>
             <p class="text-xs text-slate-500">Lo que encomendó cada área a los encargados en el periodo, y lo que ellos mismos se cargaron.</p>
         </div>
         <div class="overflow-x-auto">

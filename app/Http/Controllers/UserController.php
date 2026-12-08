@@ -105,22 +105,23 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
             'phone' => ['nullable', 'string', 'max:30'],
             'role' => ['required', Rule::in(array_keys(Role::options()))],
-            'area' => ['nullable', 'required_if:role,gerente', 'string', 'max:60'],
+            'area' => ['nullable', 'required_if:role,gerente', Rule::in(User::PUESTOS)],
             'access_profile_id' => ['nullable', 'integer', 'exists:access_profiles,id'],
             'password' => [$user ? 'nullable' : 'required', 'confirmed', Password::min(8)],
-        ], ['area.required_if' => 'Escribe el área del gerente (Coordinación, Territorial, Técnica o Agenda).'], [
+        ], ['area.required_if' => 'Elige el puesto del gerente ('.implode(', ', User::PUESTOS).').', 'area.in' => 'Elige uno de los puestos de la lista.'], [
             'name' => 'nombre',
             'email' => 'correo',
             'phone' => 'teléfono',
             'role' => 'rol',
-            'area' => 'área',
+            'area' => 'puesto',
             'access_profile_id' => 'perfil',
             'password' => 'contraseña',
         ]);
 
         $data['active'] = $request->boolean('active');
         $data['access_profile_id'] ??= null;
-        $data['area'] = filled($data['area'] ?? null) ? trim($data['area']) : null;
+        // Solo los gerentes llevan puesto
+        $data['area'] = $data['role'] === Role::Gerente->value && filled($data['area'] ?? null) ? $data['area'] : null;
 
         return $data;
     }

@@ -34,7 +34,7 @@
                 <tr>
                     <th class="table-head">Nombre</th>
                     <th class="table-head">Rol</th>
-                    <th class="table-head">Área · ID</th>
+                    <th class="table-head">Puesto · ID</th>
                     <th class="table-head">Estado</th>
                     <th class="table-head"></th>
                 </tr>

@@ -27,12 +27,14 @@
         @endif
     </div>
     <div>
-        <label for="area" class="label">Área <span class="font-normal text-slate-500">(gerentes)</span></label>
-        <input id="area" name="area" list="areas" value="{{ old('area', $user->area) }}" maxlength="60" class="input" placeholder="Coordinación, Territorial, Técnica, Agenda">
-        <datalist id="areas">
-            @foreach (['Coordinación', 'Territorial', 'Técnica', 'Agenda'] as $a)<option value="{{ $a }}">@endforeach
-        </datalist>
-        <p class="mt-1 text-xs text-slate-500">Es lo que ve el encargado: «Técnica te encomendó esta actividad», no el nombre.</p>
+        <label for="area" class="label">Puesto <span class="font-normal text-slate-500">(gerentes)</span></label>
+        <select id="area" name="area" class="input">
+            <option value="">— Sin puesto (administrador o encargado) —</option>
+            @foreach (\App\Models\User::PUESTOS as $p)
+                <option value="{{ $p }}" @selected(old('area', $user->area) === $p)>{{ $p }}</option>
+            @endforeach
+        </select>
+        <p class="mt-1 text-xs text-slate-500">Es lo único que ve el encargado: «Asignada por Territorial» y «Aprobada por Territorial», nunca el nombre.</p>
         @if ($user->folio_number)
             <p class="mt-2 text-sm">Número de encargado: <b class="font-mono">{{ $user->folioLabel() }}</b> <span class="text-xs text-slate-500">(sus actividades llevan folio {{ $user->folioLabel() }}.0001, .0002…)</span></p>
         @endif

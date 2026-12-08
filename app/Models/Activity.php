@@ -105,8 +105,8 @@ class Activity extends Model
     }
 
     /**
-     * Quién la asignó, como lo debe ver $viewer: el encargado ve el área («Técnica te encomendó
-     * esta actividad»); gerentes y admin ven el nombre. Null si se la cargó la misma persona.
+     * Quién la asignó, como lo debe ver $viewer: el encargado solo ve el puesto («Asignada por
+     * Territorial»); gerentes y admin ven el nombre con su puesto. Null si se la cargó la misma persona.
      */
     public function assignedByText(User $viewer): ?string
     {
@@ -114,19 +114,39 @@ class Activity extends Model
             return null;
         }
 
-        return $viewer->selfAssignOnly()
-            ? $this->creator->areaLabel().' te encomendó esta actividad'
-            : 'Asignada por '.$this->creator->name.($this->creator->area ? ' ('.$this->creator->area.')' : '');
+        return 'Asignada por '.($viewer->selfAssignOnly() ? $this->creator->areaLabel() : $this->creator->nameWithPuesto());
     }
 
-    /** Quién la marcó, como lo debe ver $viewer (el encargado ve el área, no el nombre). */
+    /** Quién la marcó, como lo debe ver $viewer (el encargado ve el puesto, no el nombre). */
     public function markedByText(User $viewer): ?string
     {
         if (! $this->marker) {
             return null;
         }
+        if ($this->marked_by === $viewer->id) {
+            return 'ti';
+        }
 
-        return $viewer->selfAssignOnly() && $this->marked_by !== $viewer->id ? $this->marker->areaLabel() : $this->marker->name;
+        return $viewer->selfAssignOnly() ? $this->marker->areaLabel() : $this->marker->nameWithPuesto();
+    }
+
+    /**
+     * La revisión en una frase: «Aprobada por Territorial» (✓ Concluido) o «No completada · marcada
+     * por Territorial» (✗). Si la concluyó la misma persona asignada: «Concluida por ella misma».
+     */
+    public function reviewText(User $viewer): ?string
+    {
+        if (! $this->marked_at || ! ($by = $this->markedByText($viewer))) {
+            return null;
+        }
+        if ($this->status !== ActivityStatus::Concluido) {
+            return 'No completada · marcada por '.$by;
+        }
+        if ($this->marked_by === $this->assigned_to) {
+            return $this->marked_by === $viewer->id ? 'Concluida por ti' : 'Concluida por '.$this->marker->name;
+        }
+
+        return 'Aprobada por '.$by;
     }
 
     public function getCodeAttribute(): string

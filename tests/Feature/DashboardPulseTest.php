@@ -27,7 +27,7 @@ class DashboardPulseTest extends TestCase
     {
         parent::setUp();
         $this->admin = User::factory()->role('admin')->create();
-        $this->tecnica = User::factory()->role('gerente')->create(['name' => 'Juanita', 'area' => 'Técnica']);
+        $this->tecnica = User::factory()->role('gerente')->create(['name' => 'Juanita', 'area' => 'Secretaría Técnica']);
         $this->territorial = User::factory()->role('gerente')->create(['name' => 'Lalo', 'area' => 'Territorial']);
         $this->enc1 = User::factory()->role('encargado')->create(['name' => 'Pedro Enc']);
         $this->enc2 = User::factory()->role('encargado')->create(['name' => 'Rosa Enc']);
@@ -41,19 +41,19 @@ class DashboardPulseTest extends TestCase
         $this->makeActivity(['created_by' => $this->enc2->id, 'assigned_to' => $this->enc2->id]);
 
         $rows = collect((new DashboardMetrics('30'))->byArea())->keyBy('label');
-        $this->assertSame(2, $rows['Técnica']->total);
-        $this->assertEquals(50.0, $rows['Técnica']->cumplimiento);
-        $this->assertSame(1, $rows['Técnica']->overdue);
+        $this->assertSame(2, $rows['Secretaría Técnica']->total);
+        $this->assertEquals(50.0, $rows['Secretaría Técnica']->cumplimiento);
+        $this->assertSame(1, $rows['Secretaría Técnica']->overdue);
         $this->assertSame(1, $rows['Territorial']->total);
         $this->assertSame(1, $rows['Cargadas por el propio encargado']->total);
-        $this->assertSame(['Territorial', 'Técnica'], collect(DashboardMetrics::areas())->sort()->values()->all());
+        $this->assertSame(['Secretaría Técnica', 'Territorial'], collect(DashboardMetrics::areas())->sort()->values()->all());
 
-        $tec = new DashboardMetrics('30', 'Técnica');
+        $tec = new DashboardMetrics('30', 'Secretaría Técnica');
         $this->assertSame(2, $tec->summary()['now']['total']);
         $this->assertSame(1, (new DashboardMetrics('30', null, $this->enc1->id))->summary()['now']['total'] - 1);
 
-        $this->actingAs($this->admin)->get('/dashboard?area=T%C3%A9cnica')->assertOk()
-            ->assertSee('Cumplimiento por área')->assertSee('Todas las áreas')->assertDontSee('Todos los equipos');
+        $this->actingAs($this->admin)->get('/dashboard?area=Secretar%C3%ADa%20T%C3%A9cnica')->assertOk()
+            ->assertSee('Cumplimiento por puesto')->assertSee('Todos los puestos')->assertDontSee('Todos los equipos');
     }
 
     public function test_location_control(): void
@@ -107,6 +107,6 @@ class DashboardPulseTest extends TestCase
         $pulse = new DashboardPulse($this->admin, new DashboardMetrics('30'));
         $this->assertSame(1, $pulse->upcoming()->actividades->count());
 
-        $this->actingAs($this->enc1)->get('/dashboard')->assertOk()->assertSee('Técnica (1)')->assertDontSee('Juanita');
+        $this->actingAs($this->enc1)->get('/dashboard')->assertOk()->assertSee('Secretaría Técnica (1)')->assertDontSee('Juanita');
     }
 }
