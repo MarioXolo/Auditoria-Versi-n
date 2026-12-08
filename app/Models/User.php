@@ -134,6 +134,15 @@ class User extends Authenticatable
         };
     }
 
+    /** Puestos que no ven la hoja «5. Mapeo de Actores» (estructura de líderes políticos). */
+    public const PUESTOS_SIN_ACTORES = ['Territorial'];
+
+    /** ¿Puede ver y abrir el Mapeo de Actores? El admin siempre; un gerente Territorial no. */
+    public function puedeVerActores(): bool
+    {
+        return $this->role === Role::Admin || ! in_array($this->area, self::PUESTOS_SIN_ACTORES, true);
+    }
+
     /** «Juanita Pérez (Secretaría Técnica)»: como lo ven gerentes y admin. */
     public function nameWithPuesto(): string
     {

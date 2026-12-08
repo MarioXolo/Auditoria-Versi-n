@@ -103,7 +103,8 @@ class CampaignController extends Controller
         $n = fn ($v) => number_format($v);
         $count = fn (int $c, string $one, string $many) => $n($c).' '.($c === 1 ? $one : $many);
         $sheet = fn (string $key) => route('campaigns.sheets.index', [$campaign, $key]);
-        $actores = $campaign->actors()->count();
+        $user = auth()->user();
+        $actores = ! $user || $user->puedeVerActores() ? $campaign->actors()->count() : 0;
         $casillas = $campaign->pollingStations()->count();
         $tareas = $campaign->tasks()->count();
         $hechas = $campaign->tasks()->where('estatus', 'Hecho')->count();
@@ -136,10 +137,10 @@ class CampaignController extends Controller
             [20, 'Agenda IEEQ', 'Los eventos de los puntos 11, 13, 17 y 18 llegan solos; controla qué falta reportar.', route('campaigns.agenda.index', $campaign), $eventos > 0, $porReportar > 0 ? $count($porReportar, 'evento por reportar', 'eventos por reportar') : $count($eventos, 'evento', 'eventos')],
         ];
 
-        // Punto 19: cada quien ve solo las burbujas de los módulos que su perfil le deja ver
-        $user = auth()->user();
-
-        return array_values(array_filter($all, fn ($b) => ! $user || $user->puede(self::MODULE_OF[$b[0]] ?? 'cuaderno')));
+        // Punto 19: cada quien ve solo las burbujas de los módulos que su perfil le deja ver.
+        // El Mapeo de Actores (5) además se oculta al puesto Territorial.
+        return array_values(array_filter($all, fn ($b) => ! $user
+            || ($user->puede(self::MODULE_OF[$b[0]] ?? 'cuaderno') && ($b[0] !== 5 || $user->puedeVerActores()))));
     }
 
     private function validated(Request $request): array
