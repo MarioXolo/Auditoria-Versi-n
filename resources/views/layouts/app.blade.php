@@ -38,7 +38,11 @@
     if ($me->isAdmin()) {
         $nav[] = ['route' => 'attendance.index', 'match' => 'attendance.*', 'label' => 'Asistencia', 'icon' => 'M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z'];
     }
-    if ($me->seesEverything()) {
+    // El puesto Agenda del Presidente solo ve su agenda
+    if ($me->soloAgendaPresidente()) {
+        $nav = array_values(array_filter($nav, fn ($i) => $i['route'] === 'president.index'));
+    }
+    if ($me->seesEverything() && ! $me->soloAgendaPresidente()) {
         $nav[] = ['route' => 'users.index', 'match' => 'users.*', 'label' => 'Usuarios', 'icon' => 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m22 0v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75M13 7a4 4 0 11-8 0 4 4 0 018 0z'];
     }
 @endphp

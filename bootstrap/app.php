@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\EnsureRole::class,
             'puede' => \App\Http\Middleware\EnsurePermission::class,
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
+            'solo.agenda' => \App\Http\Middleware\RestrictPresidentAgendaUser::class,
         ]);
 
         // Detrás de un proxy con HTTPS (p. ej. GitHub Codespaces): TRUSTED_PROXIES=* en el .env

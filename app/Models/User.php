@@ -143,6 +143,14 @@ class User extends Authenticatable
         return $this->role === Role::Admin || ! in_array($this->area, self::PUESTOS_SIN_ACTORES, true);
     }
 
+    /** Puesto que solo ve la Agenda del Presidente y solo asigna actividades ahí. */
+    public const PUESTO_SOLO_AGENDA = 'Agenda del Presidente';
+
+    public function soloAgendaPresidente(): bool
+    {
+        return $this->role === Role::Gerente && $this->area === self::PUESTO_SOLO_AGENDA;
+    }
+
     /** «Juanita Pérez (Secretaría Técnica)»: como lo ven gerentes y admin. */
     public function nameWithPuesto(): string
     {
@@ -258,7 +266,8 @@ class User extends Authenticatable
         $query = static::query()->where('active', true)->orderBy('name');
 
         return match ($this->role) {
-            Role::Admin => $query,
+            // El puesto Agenda del Presidente no recibe actividades normales: solo usa su agenda
+            Role::Admin => $query->where(fn ($q) => $q->whereNull('area')->orWhere('area', '!=', self::PUESTO_SOLO_AGENDA)),
             Role::Gerente => $query->where('role', Role::Encargado->value),
             Role::Encargado, Role::Empleado => $query->whereKey($this->id),
         };

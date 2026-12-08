@@ -48,6 +48,7 @@ Las fotos y evidencias se guardan en `storage/app/private` y solo se muestran a 
 - Ya no se usan los equipos. Cada **encargado** recibe al crearse el siguiente número (ID1, ID2…) y sus actividades llevan folio `ID{número}.0001`, `.0002`… (las actividades anteriores conservan su folio). El encargado carga sus propias actividades y un gerente o el admin también se las puede cargar; un encargado nunca ve las de otros.
 - Debajo del administrador hay **4 puestos fijos**: Coordinación, Territorial, Secretaría Técnica y Agenda del Presidente. No se precarga ningún usuario: el administrador crea cada cuenta a mano con rol Gerente y elige su puesto de la lista (obligatorio). Cuando un gerente le asigna una actividad a un encargado, este solo ve el puesto: «Asignada por Territorial»; y cuando se la aprueba (✓ Concluido), «Aprobada por Territorial» (con ✗, «No completada · marcada por Territorial»). Gerentes y admin sí ven el nombre con su puesto.
 - El puesto **Territorial** no ve ni abre la hoja «5. Mapeo de Actores» (estructura de líderes políticos): no le sale la burbuja y el servidor le niega verla, capturarla, editarla, borrarla o exportarla. Los demás puestos y el administrador sí la ven.
+- El puesto **Agenda del Presidente** solo usa la sección «Agenda del Presidente»: entra directo a ella, su menú solo la muestra a ella (más su perfil) y ahí ve y asigna actividades. Cualquier otra página lo regresa a su agenda y cualquier otra acción se rechaza en el servidor. No se le pueden asignar actividades normales.
 
 ### Tipos de actividad privados
 
