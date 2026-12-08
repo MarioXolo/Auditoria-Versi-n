@@ -22,7 +22,7 @@ class SheetController extends Controller
 {
     public function index(Request $request, Campaign $campaign, string $sheet): View
     {
-        $def = CampaignSheets::get($sheet);
+        $def = $this->sheet($sheet);
 
         return view('campaigns.sheet', [
             'campaign' => $campaign,
@@ -36,7 +36,7 @@ class SheetController extends Controller
 
     public function store(Request $request, Campaign $campaign, string $sheet): RedirectResponse
     {
-        $def = CampaignSheets::get($sheet);
+        $def = $this->sheet($sheet);
         $data = $this->validated($request, $campaign, $def);
         $campaign->{$def['relation']}()->create($data);
 
@@ -45,7 +45,7 @@ class SheetController extends Controller
 
     public function update(Request $request, Campaign $campaign, string $sheet, int $row): RedirectResponse
     {
-        $def = CampaignSheets::get($sheet);
+        $def = $this->sheet($sheet);
         $model = $campaign->{$def['relation']}()->findOrFail($row);
         $model->update($this->validated($request, $campaign, $def, $model));
 
@@ -54,7 +54,7 @@ class SheetController extends Controller
 
     public function destroy(Campaign $campaign, string $sheet, int $row): RedirectResponse
     {
-        $def = CampaignSheets::get($sheet);
+        $def = $this->sheet($sheet);
         $campaign->{$def['relation']}()->findOrFail($row)->delete();
 
         return back()->with('status', ucfirst($def['singular']).' eliminado.');
@@ -62,7 +62,7 @@ class SheetController extends Controller
 
     public function export(Request $request, Campaign $campaign, string $sheet): StreamedResponse
     {
-        $def = CampaignSheets::get($sheet);
+        $def = $this->sheet($sheet);
         $rows = $this->query($request, $campaign, $def)->get();
         $columns = $this->columns($def);
 
@@ -219,5 +219,13 @@ class SheetController extends Controller
         }
 
         return $data;
+    }
+
+    /** La hoja, si el usuario la puede ver: «5. Mapeo de Actores» (líderes políticos) no se abre para el puesto Territorial. */
+    private function sheet(string $sheet): array
+    {
+        abort_if($sheet === 'actores' && ! auth()->user()?->puedeVerActores(), 403, 'Tu puesto no tiene acceso al Mapeo de Actores.');
+
+        return CampaignSheets::get($sheet);
     }
 }

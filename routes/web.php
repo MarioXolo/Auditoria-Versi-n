@@ -30,11 +30,12 @@ Route::middleware('guest')->group(function () {
 });
 
 // ---------- Usuarios con sesión ----------
-Route::middleware(['auth', 'active'])->group(function () {
+// «solo.agenda»: el puesto Agenda del Presidente solo entra a su agenda y a su perfil
+Route::middleware(['auth', 'active', 'solo.agenda'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     // Inicio: todos van a su dashboard (el de auditoría, o el propio del encargado)
-    Route::get('/', fn () => redirect()->route('dashboard'))->name('home');
+    Route::get('/', fn () => redirect()->route(auth()->user()->soloAgendaPresidente() ? 'president.index' : 'dashboard'))->name('home');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::middleware('role:admin,gerente')->group(function () {

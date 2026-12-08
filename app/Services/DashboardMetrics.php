@@ -39,7 +39,7 @@ class DashboardMetrics
     private array $cache = [];
 
     /** Áreas de los gerentes, en el orden del organigrama; otras que se capturen van al final. */
-    public const AREAS = ['Coordinación', 'Territorial', 'Técnica', 'Agenda'];
+    public const AREAS = User::PUESTOS;
 
     private ?array $areaCreators = null;
 
@@ -542,7 +542,7 @@ class DashboardMetrics
             ['Duración', 'Días de la fecha de inicio al día en que se marcó «Concluido», contando ambos (mismo día = 1)', 'Cerca de lo planeado', 'Actividades concluidas en el periodo'],
             ['Antes / en la fecha / después', 'Día en que se terminó comparado con la fecha de fin de cada actividad', 'Antes o en la fecha', 'Actividades concluidas con fecha de fin'],
             ['Comparativo', 'Valor actual − valor del periodo anterior de la misma duración', 'Positivo', 'Mismo cálculo en el periodo previo'],
-            ['Cumplimiento por área', 'Lo que encomendaron los gerentes de cada área (o se cargó el propio encargado), con el mismo cálculo de cumplimiento y entrega a tiempo', "≥ {$m['cumplimiento']}%", 'Actividades creadas en el periodo'],
+            ['Cumplimiento por puesto', 'Lo que asignaron los gerentes de cada puesto (o se cargó el propio encargado), con el mismo cálculo de cumplimiento y entrega a tiempo', "≥ {$m['cumplimiento']}%", 'Actividades creadas en el periodo'],
             ['Ubicación comprobada', '(Verificadas con GPS dentro del radio + validadas a mano) ÷ actividades que exigían acudir × 100', 'Lo más alto posible', 'Actividades con ubicación del periodo'],
             ['Encargados sin movimiento', 'Días desde la última actividad que cargó, concluyó o le cargaron, o desde su último checado', 'Menos de '.config('auditoria.alertas.dias_sin_movimiento', 5).' días', 'Actividades y asistencia'],
             ['Comunidades olvidadas', 'Comunidades activas sin actividades ni registros del Cuaderno en '.config('auditoria.alertas.dias_comunidad_olvidada', 15).' días', 'Ninguna', 'Actividades y Cuaderno Maestro'],

@@ -14,7 +14,7 @@ Desde la versión 3 ya no existe el rol Empleado: esas cuentas se desactivaron y
 
 ## Módulos de esta versión
 
-- **Inicio de sesión** con bloqueo tras 5 intentos fallidos por minuto. Los usuarios desactivados no pueden entrar.
+- **Inicio de sesión** con bloqueo tras 5 intentos fallidos por minuto. Los usuarios desactivados no pueden entrar. La pantalla no guarda ni sugiere usuarios (sin autocompletar ni «Mantener sesión iniciada»): cada vez se escriben correo y contraseña.
 - **Usuarios y equipos** (solo administrador). Cada equipo tiene un encargado.
 - **Actividades**: el formulario pide, en orden, ID automático por equipo (el equipo 1 lleva ID1.0001, ID1.0002…; el equipo 2, ID2.0001…), tipo de actividad y comunidad (de la lista o escritos a mano; lo escrito se agrega al catálogo), persona asignada, evidencia (fotografía o texto), fecha de inicio y fecha de fin. Se buscan por folio, tipo o comunidad y se filtran por estado, tipo, comunidad, persona, equipo y vencidas (fecha de fin pasada sin marcar).
 - **Calendario**: vista mensual de las actividades (por fecha de inicio o todos los días que duran), con filtros por equipo, persona, tipo, comunidad y estado. El botón «Imprimir / PDF» genera un reporte para directivos: el calendario en una hoja horizontal y el detalle de actividades en las siguientes.
@@ -46,7 +46,9 @@ Las fotos y evidencias se guardan en `storage/app/private` y solo se muestran a 
 ### Encargados con número propio y área de los gerentes (sin equipos)
 
 - Ya no se usan los equipos. Cada **encargado** recibe al crearse el siguiente número (ID1, ID2…) y sus actividades llevan folio `ID{número}.0001`, `.0002`… (las actividades anteriores conservan su folio). El encargado carga sus propias actividades y un gerente o el admin también se las puede cargar; un encargado nunca ve las de otros.
-- Cada **gerente** tiene un **área** (Coordinación, Territorial, Técnica, Agenda), obligatoria en su usuario. Cuando le asigna una actividad a un encargado, este ve «Técnica te encomendó esta actividad» y «marcada por Técnica», no el nombre. Gerentes y admin sí ven el nombre con su área.
+- Debajo del administrador hay **4 puestos fijos**: Coordinación, Territorial, Secretaría Técnica y Agenda del Presidente. No se precarga ningún usuario: el administrador crea cada cuenta a mano con rol Gerente y elige su puesto de la lista (obligatorio). Cuando un gerente le asigna una actividad a un encargado, este solo ve el puesto: «Asignada por Territorial»; y cuando se la aprueba (✓ Concluido), «Aprobada por Territorial» (con ✗, «No completada · marcada por Territorial»). Gerentes y admin sí ven el nombre con su puesto.
+- El puesto **Territorial** no ve ni abre la hoja «5. Mapeo de Actores» (estructura de líderes políticos): no le sale la burbuja y el servidor le niega verla, capturarla, editarla, borrarla o exportarla. Los demás puestos y el administrador sí la ven.
+- El puesto **Agenda del Presidente** solo usa la sección «Agenda del Presidente»: entra directo a ella, su menú solo la muestra a ella (más su perfil) y ahí ve y asigna actividades. Cualquier otra página lo regresa a su agenda y cualquier otra acción se rechaza en el servidor. No se le pueden asignar actividades normales.
 
 ### Tipos de actividad privados
 
@@ -192,7 +194,7 @@ Paneles nuevos (todo automático, `App\Services\DashboardPulse` y `DashboardMetr
 - **Filtros**: por área (lo que encomendaron sus gerentes) y por encargado (ID). Sustituyen al filtro de equipos.
 - **Cuaderno Maestro**: semáforo de las hojas con las que están en rojo/amarillo, votos identificados vs. meta, promotores y días al cierre (2 jun 2027).
 - **Próximos 7 días**: actividades que vencen, eventos de campaña, eventos por reportar al IEEQ y Agenda del Presidente (admin y gerentes).
-- **Cumplimiento por área**: Coordinación, Territorial, Técnica, Agenda, Administración y lo que se cargó cada encargado.
+- **Cumplimiento por puesto**: Coordinación, Territorial, Secretaría Técnica, Agenda del Presidente, Administración y lo que se cargó cada encargado.
 - **Control de ubicación**: % comprobadas (GPS + a mano), fuera del radio y sin validar.
 - **Encargados sin movimiento** (`ALERTA_DIAS_SIN_MOVIMIENTO`, 5 días), **comunidades olvidadas** (`ALERTA_DIAS_COMUNIDAD_OLVIDADA`, 15 días) y **compromisos de minutas vencidos**.
 - En el dashboard del encargado, «Me las asignaron» muestra el área, no el nombre del gerente.

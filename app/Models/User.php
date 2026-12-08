@@ -115,7 +115,14 @@ class User extends Authenticatable
     }
 
     /**
-     * Cómo lo ve un encargado cuando le asignan algo: el área del gerente («Técnica»),
+     * Los 4 puestos que hay debajo del administrador. Cada gerente tiene uno, y es lo único
+     * que ve un encargado cuando le asignan o le aprueban algo («Asignada por Territorial»).
+     * Los usuarios los crea el administrador a mano; aquí solo quedan los puestos.
+     */
+    public const PUESTOS = ['Coordinación', 'Territorial', 'Secretaría Técnica', 'Agenda del Presidente'];
+
+    /**
+     * Cómo lo ve un encargado cuando le asignan algo: el puesto del gerente («Territorial»),
      * no su nombre. Administración para el admin.
      */
     public function areaLabel(): string
@@ -125,6 +132,29 @@ class User extends Authenticatable
             Role::Gerente => 'Gerencia',
             default => $this->name,
         };
+    }
+
+    /** Puestos que no ven la hoja «5. Mapeo de Actores» (estructura de líderes políticos). */
+    public const PUESTOS_SIN_ACTORES = ['Territorial'];
+
+    /** ¿Puede ver y abrir el Mapeo de Actores? El admin siempre; un gerente Territorial no. */
+    public function puedeVerActores(): bool
+    {
+        return $this->role === Role::Admin || ! in_array($this->area, self::PUESTOS_SIN_ACTORES, true);
+    }
+
+    /** Puesto que solo ve la Agenda del Presidente y solo asigna actividades ahí. */
+    public const PUESTO_SOLO_AGENDA = 'Agenda del Presidente';
+
+    public function soloAgendaPresidente(): bool
+    {
+        return $this->role === Role::Gerente && $this->area === self::PUESTO_SOLO_AGENDA;
+    }
+
+    /** «Juanita Pérez (Secretaría Técnica)»: como lo ven gerentes y admin. */
+    public function nameWithPuesto(): string
+    {
+        return $this->name.($this->area ? ' ('.$this->area.')' : '');
     }
 
     public function isGerente(): bool
@@ -236,7 +266,8 @@ class User extends Authenticatable
         $query = static::query()->where('active', true)->orderBy('name');
 
         return match ($this->role) {
-            Role::Admin => $query,
+            // El puesto Agenda del Presidente no recibe actividades normales: solo usa su agenda
+            Role::Admin => $query->where(fn ($q) => $q->whereNull('area')->orWhere('area', '!=', self::PUESTO_SOLO_AGENDA)),
             Role::Gerente => $query->where('role', Role::Encargado->value),
             Role::Encargado, Role::Empleado => $query->whereKey($this->id),
         };

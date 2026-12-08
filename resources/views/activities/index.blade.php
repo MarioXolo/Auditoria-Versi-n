@@ -84,6 +84,9 @@
                         </div>
                         <div class="shrink-0 text-right">
                             <span class="badge {{ $activity->status->badge() }}">{{ $activity->status->label() }}</span>
+                            @if ($activity->status === \App\Enums\ActivityStatus::Concluido && ($rev = $activity->reviewText(auth()->user())))
+                                <span class="mt-1 block text-xs font-medium text-emerald-700">{{ $rev }}</span>
+                            @endif
                             @if ($activity->locationAlert())
                                 <span class="badge mt-1 block bg-rose-600 text-white">{{ $activity->locationStatus() === 'fuera' ? 'Fuera del lugar' : 'Ubicación sin validar' }}</span>
                             @endif
@@ -151,6 +154,9 @@
                         </td>
                         <td class="table-cell">
                             <span class="badge {{ $activity->status->badge() }}">{{ $activity->status->label() }}</span>
+                            @if ($activity->status === \App\Enums\ActivityStatus::Concluido && ($rev = $activity->reviewText(auth()->user())))
+                                <span class="mt-1 block text-xs font-medium text-emerald-700">{{ $rev }}</span>
+                            @endif
                             @if ($activity->locationAlert())
                                 <span class="badge mt-1 block bg-rose-600 text-white">{{ $activity->locationStatus() === 'fuera' ? 'Fuera del lugar' : 'Ubicación sin validar' }}</span>
                             @endif
