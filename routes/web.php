@@ -44,7 +44,7 @@ Route::middleware(['auth', 'active', 'solo.agenda'])->group(function () {
     });
 
     // Agenda del Presidente: administradores y gerentes; aparte de las actividades de los demás
-    Route::middleware('role:admin,gerente')->prefix('/agenda-presidente')->name('president.')->group(function () {
+    Route::middleware(['role:admin,gerente', 'agenda.presidente'])->prefix('/agenda-presidente')->name('president.')->group(function () {
         Route::get('/', [PresidentAgendaController::class, 'index'])->name('index');
         Route::get('/nueva', [PresidentAgendaController::class, 'create'])->name('create');
         Route::get('/calendario', [PresidentAgendaController::class, 'calendar'])->name('calendar');

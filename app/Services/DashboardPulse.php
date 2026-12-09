@@ -93,7 +93,7 @@ class DashboardPulse
         }
 
         $presidente = collect();
-        if ($this->viewer->hasRole(Role::Admin, Role::Gerente)) {
+        if ($this->viewer->puedeVerAgendaPresidente()) {
             $presidente = PresidentActivity::query()
                 ->whereNotIn('status', [ActivityStatus::Concluido->value, ActivityStatus::Suspendida->value, ActivityStatus::NoCompletada->value])
                 ->whereDate('start_date', '<=', $hasta)

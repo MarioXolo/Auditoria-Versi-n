@@ -31,7 +31,7 @@ class TerritorialActorsAccessTest extends TestCase
         $this->actingAs($admin)->get("/campanas/{$c->id}/actores")->assertOk()->assertSee('Líder Secreto');
 
         // Territorial: sin burbuja y bloqueado en el servidor (ver, capturar, editar, borrar y exportar)
-        $this->actingAs($territorial)->get("/campanas/{$c->id}")->assertOk()->assertDontSee('Mapeo de Actores');
+        $this->actingAs($territorial)->get("/campanas/{$c->id}")->assertForbidden(); // desde el 9/12 Territorial no entra al Cuaderno
         $this->actingAs($territorial)->get("/campanas/{$c->id}/actores")->assertForbidden();
         $this->actingAs($territorial)->get("/campanas/{$c->id}/actores/exportar")->assertForbidden();
         $this->actingAs($territorial)->post("/campanas/{$c->id}/actores", ['nombre' => 'X', 'postura' => 'Afín'])->assertForbidden();
@@ -39,7 +39,7 @@ class TerritorialActorsAccessTest extends TestCase
         $this->actingAs($territorial)->delete("/campanas/{$c->id}/actores/{$actor->id}")->assertForbidden();
         $this->assertSame(1, $c->actors()->count());
 
-        // Las demás hojas siguen abiertas para Territorial
-        $this->actingAs($territorial)->get("/campanas/{$c->id}/cronograma")->assertOk();
+        // Tampoco las demás hojas (Territorial no entra al Cuaderno)
+        $this->actingAs($territorial)->get("/campanas/{$c->id}/cronograma")->assertForbidden();
     }
 }

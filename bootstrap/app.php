@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\EnsureRole::class,
             'puede' => \App\Http\Middleware\EnsurePermission::class,
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
+            'agenda.presidente' => \App\Http\Middleware\EnsureCanSeePresidentAgenda::class,
             'solo.agenda' => \App\Http\Middleware\RestrictPresidentAgendaUser::class,
         ]);
 
