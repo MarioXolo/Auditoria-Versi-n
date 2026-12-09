@@ -202,7 +202,9 @@ class PresidentAgendaController extends Controller
     /** Responsables posibles: administradores y gerentes activos (son quienes ven esta agenda). */
     private function people(?PresidentActivity $activity = null)
     {
-        return User::where(fn ($q) => $q->where('active', true)->whereIn('role', [Role::Admin->value, Role::Gerente->value]))
+        // Sin los puestos que no ven esta agenda (Territorial)
+        return User::where(fn ($q) => $q->where('active', true)->whereIn('role', [Role::Admin->value, Role::Gerente->value])
+            ->where(fn ($w) => $w->whereNull('area')->orWhereNotIn('area', User::PUESTOS_SIN_CUADERNO)))
             ->when($activity?->assigned_to, fn ($q, $id) => $q->orWhere('id', $id))
             ->orderBy('name')->get(['id', 'name', 'role']);
     }

@@ -143,6 +143,22 @@ class User extends Authenticatable
         return $this->role === Role::Admin || ! in_array($this->area, self::PUESTOS_SIN_ACTORES, true);
     }
 
+    /**
+     * Puestos de gerente que no ven Minutas, el Cuaderno Maestro (todas sus hojas y puntos 11-20)
+     * ni la Agenda del Presidente. Siguen siendo gerentes en todo lo demás (actividades, dashboard…).
+     */
+    public const PUESTOS_SIN_CUADERNO = ['Territorial'];
+
+    /** Módulos de permisos que forman el Cuaderno Maestro, más Minutas. El Organigrama queda fuera. */
+    public const MODULOS_CUADERNO_Y_MINUTAS = ['cuaderno', 'promotores', 'votantes', 'estrategia', 'diad', 'apoyo', 'cuartos',
+        'mensajes', 'estadisticas', 'cierre', 'sectores', 'agenda', 'minutas'];
+
+    /** ¿Ve la sección Agenda del Presidente? Admin y gerentes, salvo los puestos sin Cuaderno. */
+    public function puedeVerAgendaPresidente(): bool
+    {
+        return $this->isAdmin() || ($this->isGerente() && ! in_array($this->area, self::PUESTOS_SIN_CUADERNO, true));
+    }
+
     /** Puesto que solo ve la Agenda del Presidente y solo asigna actividades ahí. */
     public const PUESTO_SOLO_AGENDA = 'Agenda del Presidente';
 
@@ -193,6 +209,10 @@ class User extends Authenticatable
         if ($this->isAdmin()) {
             return true;
         }
+        // El puesto Territorial no entra a Minutas ni a nada del Cuaderno Maestro, tenga el perfil que tenga
+        if (in_array($this->area, self::PUESTOS_SIN_CUADERNO, true) && in_array($module, self::MODULOS_CUADERNO_Y_MINUTAS, true)) {
+            return false;
+        }
         if ($this->access_profile_id) {
             return (bool) $this->accessProfile?->allows($module, $action);
         }
@@ -210,6 +230,9 @@ class User extends Authenticatable
     /** ¿Ve al menos un módulo del Cuaderno Maestro? */
     public function puedeVerCuaderno(): bool
     {
+        if (! $this->isAdmin() && in_array($this->area, self::PUESTOS_SIN_CUADERNO, true)) {
+            return false;
+        }
         foreach (['cuaderno', 'promotores', 'votantes', 'estrategia', 'diad', 'apoyo', 'cuartos', 'mensajes', 'estadisticas', 'cierre', 'sectores', 'agenda', 'organigrama'] as $m) {
             if ($this->puede($m)) {
                 return true;
