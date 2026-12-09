@@ -149,6 +149,9 @@ class User extends Authenticatable
      */
     public const PUESTOS_SIN_CUADERNO = ['Territorial'];
 
+    /** Únicos puestos que ven el Organigrama (además del administrador), sin importar su perfil. */
+    public const PUESTOS_CON_ORGANIGRAMA = ['Coordinación'];
+
     /** Módulos de permisos que forman el Cuaderno Maestro, más Minutas. El Organigrama queda fuera. */
     public const MODULOS_CUADERNO_Y_MINUTAS = ['cuaderno', 'promotores', 'votantes', 'estrategia', 'diad', 'apoyo', 'cuartos',
         'mensajes', 'estadisticas', 'cierre', 'sectores', 'agenda', 'minutas'];
@@ -208,6 +211,10 @@ class User extends Authenticatable
     {
         if ($this->isAdmin()) {
             return true;
+        }
+        // El Organigrama solo lo ve el puesto Coordinación (Juan Mena), además del admin
+        if ($module === 'organigrama' && ! in_array($this->area, self::PUESTOS_CON_ORGANIGRAMA, true)) {
+            return false;
         }
         // El puesto Territorial no entra a Minutas ni a nada del Cuaderno Maestro, tenga el perfil que tenga
         if (in_array($this->area, self::PUESTOS_SIN_CUADERNO, true) && in_array($module, self::MODULOS_CUADERNO_Y_MINUTAS, true)) {

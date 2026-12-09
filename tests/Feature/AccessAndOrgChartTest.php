@@ -72,7 +72,10 @@ class AccessAndOrgChartTest extends TestCase
         $this->actingAs($analisis)->get($this->url('/estrategia/mitines/nuevo'))->assertForbidden();
         $this->actingAs($analisis)->post($this->url('/actores'), ['nombre' => 'X'])->assertForbidden();
         $this->actingAs($analisis)->get('/minutas')->assertForbidden();
-        $this->actingAs($analisis)->get('/organigrama')->assertOk()->assertDontSee('+ Agregar persona');
+        // El Organigrama solo lo ve el puesto Coordinación; con él, el perfil decide si captura
+        $this->actingAs($analisis)->get('/organigrama')->assertForbidden();
+        $analisis->update(['area' => 'Coordinación']);
+        $this->actingAs($analisis->fresh())->get('/organigrama')->assertOk()->assertDontSee('+ Agregar persona');
 
         // Equipo de campaña de apoyo: agenda (puede revisar) y estrategia, sin cuaderno ni votantes
         $apoyo = $this->withProfile('Equipo de campaña de apoyo');
