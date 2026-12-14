@@ -53,12 +53,34 @@ class BossChangesDec14Test extends TestCase
         $this->assertTrue($general->contains('puesto', 'Coordinación Territorial'));
         $this->assertFalse($general->contains('puesto', 'Delegados'));
 
+        // Solo el administrador lo ve
         $juan = User::factory()->role('gerente')->create(['name' => 'Juan Mena', 'area' => 'Coordinación']);
-        $this->actingAs($juan)->get('/organigrama')->assertOk()
+        $this->actingAs($juan)->get('/organigrama')->assertForbidden();
+        $admin = User::factory()->role('admin')->create();
+        $this->actingAs($admin)->get('/organigrama')->assertOk()
             ->assertSee('Organigrama de Coordinación General')
             ->assertSee('Organigrama de Coordinación Territorial')
             ->assertSee('Ver su organigrama')
             ->assertSee('Gaby Aguilar');
+    }
+
+    public function test_existing_org_chart_is_replaced_by_the_file(): void
+    {
+        OrgMember::query()->update(['reporta_a_id' => null]);
+        OrgMember::query()->delete();
+        $jairo = OrgMember::create(['nombre' => 'Jairo Morales', 'puesto' => 'Candidato']);
+        OrgMember::create(['nombre' => 'Karen', 'puesto' => 'Campaña de apoyo', 'reporta_a_id' => $jairo->id]);
+        $juan = User::factory()->role('gerente')->create(['name' => 'Juan Mena', 'area' => 'Coordinación']);
+        $usuarios = User::count();
+
+        (require database_path('migrations/2026_12_14_000003_replace_org_chart_with_file.php'))->up();
+
+        $this->assertSame(24, OrgMember::count());
+        $this->assertFalse(OrgMember::where('nombre', 'Jairo Morales')->exists());
+        $raiz = OrgMember::whereNull('reporta_a_id')->sole();
+        $this->assertSame('Juan Mena', $raiz->nombre);
+        $this->assertSame($juan->id, $raiz->user_id);
+        $this->assertSame($usuarios, User::count()); // no se crean usuarios
     }
 
     public function test_vote_goal_can_be_fixed_at_10000(): void
