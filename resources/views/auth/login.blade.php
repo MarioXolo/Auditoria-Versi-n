@@ -36,10 +36,6 @@
                         <span class="grid size-7 place-items-center rounded-full bg-brand-500/20 text-brand-100">✓</span>
                         Asistencia y evidencias de cada equipo
                     </li>
-                    <li class="flex items-center gap-3">
-                        <span class="grid size-7 place-items-center rounded-full bg-brand-500/20 text-brand-100">✓</span>
-                        Cada usuario ve solo lo que le corresponde
-                    </li>
                 </ul>
             </div>
 
