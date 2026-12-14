@@ -53,9 +53,12 @@ class BossChangesDec14Test extends TestCase
         $this->assertTrue($general->contains('puesto', 'Coordinación Territorial'));
         $this->assertFalse($general->contains('puesto', 'Delegados'));
 
-        // Solo el administrador lo ve
+        // Juan lo ve (sin poder cambiarlo); Danna Paola (Agenda del Presidente) no
         $juan = User::factory()->role('gerente')->create(['name' => 'Juan Mena', 'area' => 'Coordinación']);
-        $this->actingAs($juan)->get('/organigrama')->assertForbidden();
+        $this->actingAs($juan)->get('/organigrama')->assertOk()->assertDontSee('+ Agregar persona');
+        $danna = User::factory()->role('gerente')->create(['name' => 'Danna Paola', 'area' => 'Agenda del Presidente']);
+        $this->actingAs($danna)->get('/organigrama')->assertRedirect(route('president.index'));
+        $this->assertFalse($danna->puede('organigrama'));
         $admin = User::factory()->role('admin')->create();
         $this->actingAs($admin)->get('/organigrama')->assertOk()
             ->assertSee('Organigrama de Coordinación General')

@@ -254,9 +254,10 @@ class User extends Authenticatable
         if ($this->isAdmin()) {
             return true;
         }
-        // El Organigrama solo lo ve el administrador (nadie más, tenga el puesto o perfil que tenga)
+        // El Organigrama lo ven los usuarios principales (gerentes), menos el puesto Agenda del Presidente.
+        // Solo el administrador lo cambia. Los usuarios de abajo no lo ven, tengan el perfil que tengan.
         if ($module === 'organigrama') {
-            return false;
+            return $action === 'ver' && $this->isGerente() && $this->area !== self::PUESTO_SOLO_AGENDA;
         }
         // El puesto Territorial no entra a Minutas ni a nada del Cuaderno Maestro, tenga el perfil que tenga
         if (in_array($this->area, self::PUESTOS_SIN_CUADERNO, true) && in_array($module, self::MODULOS_CUADERNO_Y_MINUTAS, true)) {
