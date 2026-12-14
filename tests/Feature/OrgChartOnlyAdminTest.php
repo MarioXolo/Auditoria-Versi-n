@@ -7,12 +7,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** El Organigrama solo lo ven el administrador y el puesto Coordinación (Juan Mena). */
-class OrgChartOnlyCoordinationTest extends TestCase
+/** El Organigrama solo lo ve el administrador; los demás usuarios no, ni Juan Mena (Coordinación). */
+class OrgChartOnlyAdminTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_only_admin_and_coordination_see_the_org_chart(): void
+    public function test_only_the_admin_sees_the_org_chart(): void
     {
         $admin = User::factory()->role('admin')->create();
         $juan = User::factory()->role('gerente')->create(['name' => 'Juan Mena', 'area' => 'Coordinación']);
@@ -22,13 +22,12 @@ class OrgChartOnlyCoordinationTest extends TestCase
         $enc->update(['access_profile_id' => $perfil->id]);
 
         $this->actingAs($admin)->get('/organigrama')->assertOk();
-        $this->actingAs($juan)->get('/organigrama')->assertOk();
-        $this->actingAs($juan)->get('/dashboard')->assertSee('href="'.route('org.index').'"', false);
+        $this->actingAs($admin)->get('/dashboard')->assertSee('href="'.route('org.index').'"', false);
 
-        foreach ([$juanita, $enc->fresh()] as $u) {
+        foreach ([$juan, $juanita, $enc->fresh()] as $u) {
             $this->actingAs($u)->get('/organigrama')->assertForbidden();
             $this->actingAs($u)->post('/organigrama', ['nombre' => 'X', 'puesto' => 'Y'])->assertForbidden();
+            $this->actingAs($u)->get('/dashboard')->assertOk()->assertDontSee('href="'.route('org.index').'"', false);
         }
-        $this->actingAs($juanita)->get('/dashboard')->assertOk()->assertDontSee('href="'.route('org.index').'"', false);
     }
 }
