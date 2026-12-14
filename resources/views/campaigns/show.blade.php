@@ -99,7 +99,12 @@
                 <div class="flex justify-between px-5 py-2"><dt class="text-slate-500">% objetivo</dt><dd class="tabular-nums">{{ $p($campaign->objetivo) }}</dd></div>
                 <div class="flex justify-between px-5 py-2"><dt class="text-slate-500">Meta base</dt><dd class="tabular-nums">{{ $n($campaign->metaBase()) }}</dd></div>
                 <div class="flex justify-between px-5 py-2"><dt class="text-slate-500">Colchón</dt><dd class="tabular-nums">{{ $p($campaign->colchon) }}</dd></div>
-                <div class="flex justify-between bg-slate-50 px-5 py-2 font-semibold"><dt>Meta con colchón</dt><dd class="tabular-nums">{{ $n($campaign->metaConColchon()) }}</dd></div>
+                @if ($campaign->meta_fija)
+                    <div class="flex justify-between px-5 py-2"><dt class="text-slate-500">Meta con colchón (calculada)</dt><dd class="tabular-nums">{{ $n($campaign->metaCalculada()) }}</dd></div>
+                    <div class="flex justify-between bg-slate-50 px-5 py-2 font-semibold"><dt>Meta de votos (definida)</dt><dd class="tabular-nums">{{ $n($campaign->metaConColchon()) }}</dd></div>
+                @else
+                    <div class="flex justify-between bg-slate-50 px-5 py-2 font-semibold"><dt>Meta con colchón</dt><dd class="tabular-nums">{{ $n($campaign->metaConColchon()) }}</dd></div>
+                @endif
                 <div class="flex justify-between px-5 py-2"><dt class="text-slate-500">Votantes por promotor</dt><dd class="tabular-nums">{{ $campaign->votantes_por_promotor }}</dd></div>
                 <div class="flex justify-between bg-brand-50 px-5 py-2 font-semibold text-brand-700"><dt>Promotores necesarios</dt><dd class="tabular-nums">{{ $n($campaign->promotoresNecesarios()) }}</dd></div>
             </dl>

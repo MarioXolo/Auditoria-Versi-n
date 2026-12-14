@@ -154,12 +154,15 @@ class CampaignController extends Controller
             'objetivo' => ['required', 'numeric', 'min:0', 'max:100'],
             'colchon' => ['required', 'numeric', 'min:0', 'max:100'],
             'votantes_por_promotor' => ['required', 'integer', 'min:1', 'max:1000'],
+            'meta_fija' => ['nullable', 'integer', 'min:1', 'max:50000000'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ], [], [
             'name' => 'nombre', 'municipality' => 'municipio', 'election_date' => 'fecha de la elección',
             'listado_nominal' => 'listado nominal', 'participacion' => 'participación', 'objetivo' => '% objetivo',
-            'colchon' => 'colchón', 'votantes_por_promotor' => 'votantes por promotor', 'notes' => 'notas',
+            'colchon' => 'colchón', 'votantes_por_promotor' => 'votantes por promotor', 'meta_fija' => 'meta de votos fija', 'notes' => 'notas',
         ]);
+
+        $data['meta_fija'] = filled($data['meta_fija'] ?? null) ? (int) $data['meta_fija'] : null;
 
         foreach (self::PERCENT_FIELDS as $field) {
             $data[$field] = round($data[$field] / 100, 4);

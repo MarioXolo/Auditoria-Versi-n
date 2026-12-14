@@ -134,6 +134,48 @@ class User extends Authenticatable
         };
     }
 
+    /**
+     * Etiqueta que se ve debajo del nombre (menú lateral, perfil, listas). Solo es lo que se
+     * muestra: los permisos siguen saliendo del rol (admin, gerente, encargado) y del puesto.
+     */
+    public const ETIQUETA_PUESTO = [
+        'Coordinación' => 'Coordinador',
+        'Territorial' => 'Gerente',
+        'Secretaría Técnica' => 'Secretaria Técnica',
+        'Agenda del Presidente' => 'Agenda',
+    ];
+
+    /** «Coordinador», «Secretaria Técnica»… o el rol («Administrador», «Encargado») si no hay etiqueta. */
+    public function puestoLabel(): string
+    {
+        if ($this->role === Role::Gerente && isset(self::ETIQUETA_PUESTO[$this->area])) {
+            return self::ETIQUETA_PUESTO[$this->area];
+        }
+
+        return $this->role->label();
+    }
+
+    /** Cómo firma un puesto las actividades que asigna: «Asignado por Coordinador General». */
+    public const ASIGNADO_POR = [
+        'Coordinación' => 'Coordinador General',
+        'Territorial' => 'Coordinación Territorial',
+    ];
+
+    /** «Coordinador General», «Coordinación Territorial»; los demás puestos, como siempre (areaLabel). */
+    public function asignadorLabel(): string
+    {
+        return self::ASIGNADO_POR[$this->area] ?? $this->areaLabel();
+    }
+
+    /**
+     * Juan Mena (puesto Coordinación) asigna a todas las personas de su organigrama de
+     * Coordinación General, además de a los encargados.
+     */
+    public function asignaPorOrganigrama(): bool
+    {
+        return $this->role === Role::Gerente && in_array($this->area, self::PUESTOS_CON_ORGANIGRAMA, true);
+    }
+
     /** Puestos que no ven la hoja «5. Mapeo de Actores» (estructura de líderes políticos). */
     public const PUESTOS_SIN_ACTORES = ['Territorial'];
 
@@ -288,7 +330,8 @@ class User extends Authenticatable
     /**
      * Usuarios a los que este usuario puede asignar actividades.
      * - Administrador: cualquiera activo.
-     * - Gerente: encargados.
+     * - Gerente: encargados. Coordinación (Juan Mena) también a quienes tienen cuenta en su
+     *   organigrama de Coordinación General.
      * - Encargado: solo a sí mismo.
      */
     public function assignableUsers(): Builder
@@ -298,7 +341,12 @@ class User extends Authenticatable
         return match ($this->role) {
             // El puesto Agenda del Presidente no recibe actividades normales: solo usa su agenda
             Role::Admin => $query->where(fn ($q) => $q->whereNull('area')->orWhere('area', '!=', self::PUESTO_SOLO_AGENDA)),
-            Role::Gerente => $query->where('role', Role::Encargado->value),
+            Role::Gerente => $this->asignaPorOrganigrama()
+                ? $query->whereKeyNot($this->id)
+                    ->where(fn ($q) => $q->whereNull('area')->orWhere('area', '!=', self::PUESTO_SOLO_AGENDA))
+                    ->where(fn ($q) => $q->where('role', Role::Encargado->value)
+                        ->orWhereIn('id', OrgMember::organigramaGeneral()->pluck('user_id')->filter()->all()))
+                : $query->where('role', Role::Encargado->value),
             Role::Encargado, Role::Empleado => $query->whereKey($this->id),
         };
     }

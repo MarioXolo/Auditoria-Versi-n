@@ -206,7 +206,7 @@ class PresidentAgendaController extends Controller
         return User::where(fn ($q) => $q->where('active', true)->whereIn('role', [Role::Admin->value, Role::Gerente->value])
             ->where(fn ($w) => $w->whereNull('area')->orWhereNotIn('area', User::PUESTOS_SIN_CUADERNO)))
             ->when($activity?->assigned_to, fn ($q, $id) => $q->orWhere('id', $id))
-            ->orderBy('name')->get(['id', 'name', 'role']);
+            ->orderBy('name')->get(['id', 'name', 'role', 'area']);
     }
 
     private function formData(PresidentActivity $activity): array

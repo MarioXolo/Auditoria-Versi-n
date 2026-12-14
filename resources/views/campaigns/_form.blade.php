@@ -51,6 +51,11 @@
                     <input id="votantes_por_promotor" type="number" min="1" name="votantes_por_promotor" value="{{ old('votantes_por_promotor', $campaign->votantes_por_promotor) }}" required class="input tabular-nums">
                     <p class="mt-1 text-xs text-slate-500">1×10 = cada promotor moviliza 10 votos.</p>
                 </div>
+                <div>
+                    <label for="meta_fija" class="label">Meta de votos definida (opcional)</label>
+                    <input id="meta_fija" type="number" min="1" name="meta_fija" value="{{ old('meta_fija', $campaign->meta_fija) }}" class="input tabular-nums" placeholder="Ej. 10000">
+                    <p class="mt-1 text-xs text-slate-500">Si la llenas, esta es la meta de la campaña aunque la calculadora dé otro número.</p>
+                </div>
             </div>
         </section>
 
@@ -64,7 +69,7 @@
     <aside class="lg:sticky lg:top-6 lg:self-start">
         <div class="card overflow-hidden">
             <div class="bg-ink px-5 py-4 text-white">
-                <p class="text-xs font-semibold tracking-wide text-white/60 uppercase">Meta de votos (con colchón) ← tu norte</p>
+                <p class="text-xs font-semibold tracking-wide text-white/60 uppercase">Meta de votos ← tu norte</p>
                 <p class="mt-1 font-serif text-4xl font-semibold tabular-nums" data-out="metaColchon">—</p>
                 <p class="text-xs text-white/60">El número que persigue toda la campaña</p>
             </div>
@@ -86,7 +91,7 @@
         const calc = () => {
             const esperados = $('listado_nominal') * $('participacion') / 100;
             const base = esperados * $('objetivo') / 100;
-            const colchon = base * (1 + $('colchon') / 100);
+            const colchon = $('meta_fija') > 0 ? $('meta_fija') : base * (1 + $('colchon') / 100);
             const vpp = $('votantes_por_promotor');
             out('esperados', fmt(esperados));
             out('base', fmt(base));

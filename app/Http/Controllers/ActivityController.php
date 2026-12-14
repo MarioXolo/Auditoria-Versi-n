@@ -477,10 +477,10 @@ class ActivityController extends Controller
 
     private function formData(User $user, Activity $activity): array
     {
-        $people = $user->assignableUsers()->get(['id', 'name', 'role', 'folio_number']);
+        $people = $user->assignableUsers()->get(['id', 'name', 'role', 'area', 'folio_number']);
 
         if ($activity->assigned_to && ! $people->contains('id', $activity->assigned_to)) {
-            $people->push(User::find($activity->assigned_to, ['id', 'name', 'role', 'folio_number']));
+            $people->push(User::find($activity->assigned_to, ['id', 'name', 'role', 'area', 'folio_number']));
         }
         $people = $people->filter();
 
@@ -498,6 +498,11 @@ class ActivityController extends Controller
         return [
             'activity' => $activity,
             'people' => $people,
+            // Juan Mena (Coordinación): todo su organigrama de Coordinación General en «Asignar a»;
+            // quien aún no tiene cuenta sale en la lista, pero no se puede elegir todavía
+            'orgPeople' => $user->asignaPorOrganigrama()
+                ? \App\Models\OrgMember::organigramaGeneral()->reject(fn ($m) => $m->user_id === $user->id)->values()
+                : null,
             'folioPreviews' => $activity->exists ? collect() : $previews,
             'statuses' => ActivityStatus::editableOptions(),
             'types' => ActivityType::where(fn ($q) => $q->where('active', true)->availableTo($user))->orWhere('id', $activity->activity_type_id)->orderBy('name')->get(['id', 'name']),

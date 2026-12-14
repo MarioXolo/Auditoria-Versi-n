@@ -65,4 +65,8 @@
         <input type="checkbox" name="servidor_publico" value="1" class="size-4 rounded border-rose-300" @checked($m->servidor_publico)>
         ¿Es servidor público? (se mostrará una alerta)
     </label>
+    <label class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 sm:col-span-2 lg:col-span-3">
+        <input type="checkbox" name="organigrama_aparte" value="1" class="size-4 rounded border-slate-300" @checked($m->organigrama_aparte)>
+        Mostrar a su equipo en un organigrama aparte (como Coordinación Territorial)
+    </label>
 </div>

@@ -32,7 +32,7 @@ class Campaign extends Model
 
     protected $fillable = [
         'name', 'municipality', 'election_date', 'listado_nominal', 'participacion',
-        'objetivo', 'colchon', 'votantes_por_promotor', 'tope_gastos', 'notes', 'active', 'created_by',
+        'objetivo', 'colchon', 'meta_fija', 'votantes_por_promotor', 'tope_gastos', 'notes', 'active', 'created_by',
     ];
 
     protected function casts(): array
@@ -43,6 +43,7 @@ class Campaign extends Model
             'participacion' => 'float',
             'objetivo' => 'float',
             'colchon' => 'float',
+            'meta_fija' => 'integer',
             'votantes_por_promotor' => 'integer',
             'tope_gastos' => 'float',
             'active' => 'boolean',
@@ -75,8 +76,17 @@ class Campaign extends Model
         return $this->votosEsperados() * $this->objetivo;
     }
 
-    /** Meta con colchón (el «norte» de la campaña) = meta base × (1 + colchón). */
+    /**
+     * La meta de votos de la campaña (su «norte»): la meta fija si la dirección la definió
+     * (10,000), si no la meta calculada con colchón.
+     */
     public function metaConColchon(): float
+    {
+        return $this->meta_fija ? (float) $this->meta_fija : $this->metaCalculada();
+    }
+
+    /** Lo que da la calculadora del Excel = meta base × (1 + colchón). */
+    public function metaCalculada(): float
     {
         return $this->metaBase() * (1 + $this->colchon);
     }

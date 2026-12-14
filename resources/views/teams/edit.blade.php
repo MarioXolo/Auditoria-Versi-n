@@ -34,7 +34,7 @@
                             @else
                                 <span>{{ $member->name }}</span>
                             @endif
-                            <span class="text-xs text-slate-500">{{ $member->role->label() }}</span>
+                            <span class="text-xs text-slate-500">{{ $member->puestoLabel() }}</span>
                         </li>
                     @empty
                         <li class="px-5 py-4 text-sm text-slate-500">Sin integrantes.</li>

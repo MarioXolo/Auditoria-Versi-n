@@ -125,6 +125,9 @@ class AccessAndOrgChartTest extends TestCase
 
     public function test_org_chart_draws_from_reports_to_and_flags_public_servants(): void
     {
+        // Empieza sin el organigrama que carga la migración
+        OrgMember::query()->update(['reporta_a_id' => null]);
+        OrgMember::query()->delete();
         $this->actingAs($this->admin)->get('/organigrama')->assertOk()->assertSee('Aún no hay nadie');
 
         $this->actingAs($this->admin)->post('/organigrama', ['nombre' => 'Persona Candidata', 'puesto' => 'Candidato'])->assertRedirect();

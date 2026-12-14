@@ -40,17 +40,35 @@
         .org-tree ul > li:only-child::after { display: block; left: 50%; width: 0; border-top: 0; }
     </style>
 
-    <section class="card mb-6 overflow-x-auto p-5" data-org-scroll>
-        @if ($members->isEmpty())
-            <p class="py-8 text-center text-sm text-slate-500">Aún no hay nadie. Agrega primero a quien está hasta arriba (el candidato) y luego a quienes le reportan.</p>
-        @else
-            <ul class="org-tree mx-auto w-max min-w-full">
-                @foreach ($children[0] ?? [] as $root)
-                    @include('org._node', ['m' => $root])
-                @endforeach
-            </ul>
+    @php $roots = $children[0] ?? collect(); @endphp
+    <section class="card mb-6 overflow-hidden" id="org-general">
+        @if ($roots->isNotEmpty())
+            <h2 class="border-b border-slate-200 px-5 py-4 font-semibold">Organigrama de {{ $roots->count() === 1 ? $roots->first()->puesto : 'la campaña' }}</h2>
         @endif
+        <div class="overflow-x-auto p-5" data-org-scroll>
+            @if ($members->isEmpty())
+                <p class="py-8 text-center text-sm text-slate-500">Aún no hay nadie. Agrega primero a quien está hasta arriba (el candidato) y luego a quienes le reportan.</p>
+            @else
+                <ul class="org-tree mx-auto w-max min-w-full">
+                    @foreach ($roots as $root)
+                        @include('org._node', ['m' => $root, 'soloEquipo' => false])
+                    @endforeach
+                </ul>
+            @endif
+        </div>
     </section>
+
+    {{-- Cada quien con su organigrama aparte (Coordinación Territorial): su propio árbol --}}
+    @foreach ($aparte as $jefe)
+        <section class="card mb-6 scroll-mt-24 overflow-hidden" id="org-{{ $jefe->id }}">
+            <h2 class="border-b border-slate-200 px-5 py-4 font-semibold">Organigrama de {{ $jefe->puesto }}</h2>
+            <div class="overflow-x-auto p-5" data-org-scroll>
+                <ul class="org-tree mx-auto w-max min-w-full">
+                    @include('org._node', ['m' => $jefe, 'soloEquipo' => true])
+                </ul>
+            </div>
+        </section>
+    @endforeach
 
     <section class="card overflow-hidden">
         <h2 class="border-b border-slate-200 px-5 py-4 font-semibold">Personas</h2>

@@ -74,7 +74,7 @@
                     <span class="grid size-8 place-items-center rounded-full bg-white/15 text-xs font-semibold">{{ $me->initials() }}</span>
                     <span class="min-w-0">
                         <span class="block truncate text-sm font-medium">{{ $me->name }}</span>
-                        <span class="block text-xs text-slate-300">{{ $me->role->label() }}</span>
+                        <span class="block text-xs text-slate-300">{{ $me->puestoLabel() }}</span>
                     </span>
                 </a>
                 <form method="POST" action="{{ route('logout') }}" class="mt-1">

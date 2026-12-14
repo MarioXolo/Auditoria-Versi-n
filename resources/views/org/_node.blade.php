@@ -14,10 +14,12 @@
             <span class="mt-1 inline-block rounded bg-rose-600 px-1.5 text-[10px] font-semibold text-white">⚠ Servidor público</span>
         @endif
     </a>
-    @if (($children[$m->id] ?? collect())->isNotEmpty())
+    @if ($m->organigrama_aparte && empty($soloEquipo))
+        <a href="#org-{{ $m->id }}" class="mt-1 block text-[11px] font-medium text-brand-700 hover:underline">Ver su organigrama ↓</a>
+    @elseif (($children[$m->id] ?? collect())->isNotEmpty())
         <ul>
             @foreach ($children[$m->id] as $child)
-                @include('org._node', ['m' => $child])
+                @include('org._node', ['m' => $child, 'soloEquipo' => false])
             @endforeach
         </ul>
     @endif

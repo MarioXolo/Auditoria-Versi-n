@@ -22,7 +22,7 @@
     <div>
         <label for="assigned_to" class="label">Asignada a *</label>
         <select id="assigned_to" name="assigned_to" class="input" required>
-            @foreach ($people as $p)<option value="{{ $p->id }}" @selected((int) old('assigned_to', $activity->assigned_to) === $p->id)>{{ $p->name }} · {{ $p->role->label() }}</option>@endforeach
+            @foreach ($people as $p)<option value="{{ $p->id }}" @selected((int) old('assigned_to', $activity->assigned_to) === $p->id)>{{ $p->name }} · {{ $p->puestoLabel() }}</option>@endforeach
         </select>
     </div>
     <div>
