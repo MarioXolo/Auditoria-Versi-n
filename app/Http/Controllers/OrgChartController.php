@@ -25,6 +25,8 @@ class OrgChartController extends Controller
         return view('org.index', [
             'members' => $members,
             'children' => $members->groupBy(fn ($m) => $m->reporta_a_id ?? 0),
+            // Quienes tienen su organigrama aparte (Coordinación Territorial): su equipo se dibuja abajo
+            'aparte' => $members->where('organigrama_aparte', true)->values(),
             'servidores' => $members->where('servidor_publico', true),
             'teams' => Team::orderBy('name')->get(['id', 'name']),
             'sections' => Section::with('community:id,name')->orderBy('clave')->get(),
@@ -81,6 +83,7 @@ class OrgChartController extends Controller
         }
         $data['orden'] = (int) ($data['orden'] ?? 0);
         $data['servidor_publico'] = $request->boolean('servidor_publico');
+        $data['organigrama_aparte'] = $request->boolean('organigrama_aparte');
 
         return $data;
     }

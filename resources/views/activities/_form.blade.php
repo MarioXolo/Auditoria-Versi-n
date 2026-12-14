@@ -63,11 +63,36 @@
             <label for="assigned_to" class="label">Asignar a *</label>
             <select id="assigned_to" name="assigned_to" required class="input sm:max-w-md">
                 <option value="">Selecciona una persona</option>
-                @foreach ($people as $person)
-                    <option value="{{ $person->id }}" @selected((int) old('assigned_to', $activity->assigned_to) === $person->id)>
-                        {{ $person->name }} ({{ $person->role->label() }}{{ $person->folio_number ? ' · ID'.$person->folio_number : '' }})
-                    </option>
-                @endforeach
+                @php $selectedPerson = (int) old('assigned_to', $activity->assigned_to); @endphp
+                @if (! empty($orgPeople) && $orgPeople->isNotEmpty())
+                    @php $listed = []; @endphp
+                    <optgroup label="Organigrama de Coordinación General">
+                        @foreach ($orgPeople as $m)
+                            @php $cuenta = $m->user_id ? $people->firstWhere('id', $m->user_id) : null; @endphp
+                            @if ($cuenta)
+                                @php $listed[] = $cuenta->id; @endphp
+                                <option value="{{ $cuenta->id }}" @selected($selectedPerson === $cuenta->id)>{{ $m->puesto }} · {{ $cuenta->name }}</option>
+                            @else
+                                <option value="" disabled>{{ $m->puesto }} · {{ $m->nombre }} ({{ ! $m->user_id ? 'sin cuenta todavía' : (! $m->user?->active ? 'cuenta inactiva' : ($m->user->soloAgendaPresidente() ? 'solo usa la Agenda del Presidente' : 'no disponible')) }})</option>
+                            @endif
+                        @endforeach
+                    </optgroup>
+                    @if ($people->whereNotIn('id', $listed)->isNotEmpty())
+                        <optgroup label="Otras personas">
+                            @foreach ($people->whereNotIn('id', $listed) as $person)
+                                <option value="{{ $person->id }}" @selected($selectedPerson === $person->id)>
+                                    {{ $person->name }} ({{ $person->puestoLabel() }}{{ $person->folio_number ? ' · ID'.$person->folio_number : '' }})
+                                </option>
+                            @endforeach
+                        </optgroup>
+                    @endif
+                @else
+                    @foreach ($people as $person)
+                        <option value="{{ $person->id }}" @selected($selectedPerson === $person->id)>
+                            {{ $person->name }} ({{ $person->puestoLabel() }}{{ $person->folio_number ? ' · ID'.$person->folio_number : '' }})
+                        </option>
+                    @endforeach
+                @endif
             </select>
             @if ($people->isEmpty())
                 <p class="mt-1 text-xs text-amber-700">No tienes personas disponibles para asignar. Pide a un administrador que te asigne un equipo.</p>

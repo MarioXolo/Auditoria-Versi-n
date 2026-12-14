@@ -115,7 +115,7 @@
         </div>
         <div class="text-right text-[10px] leading-snug text-slate-600">
             <p>{{ $mode === 'inicio' ? 'Por fecha de inicio' : 'Todos los días que dura cada actividad' }}@foreach ($appliedFilters as $k => $v) · {{ $k }}: {{ $v }}@endforeach</p>
-            <p>Generado el {{ now()->format('d/m/Y H:i') }} por {{ $user->name }} ({{ $user->role->label() }})</p>
+            <p>Generado el {{ now()->format('d/m/Y H:i') }} por {{ $user->name }} ({{ $user->puestoLabel() }})</p>
         </div>
     </div>
 

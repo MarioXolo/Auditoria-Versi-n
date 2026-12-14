@@ -91,7 +91,7 @@ class DashboardController extends Controller
 
             foreach ($people as $p) {
                 Csv::put($out, [
-                    $p->user->name, $p->user->email, $p->user->role->label(), $p->user->folioLabel(),
+                    $p->user->name, $p->user->email, $p->user->puestoLabel(), $p->user->folioLabel(),
                     $p->assigned, $p->propias, $p->completed, $p->incompletas, $p->open, $p->overdue,
                     $p->cumplimiento, $p->a_tiempo, $p->duracion,
                 ]);
@@ -145,7 +145,7 @@ class DashboardController extends Controller
             'propias' => $propias->count(),
             'asignadas' => $asignadas->count(),
             // El encargado ve el área que le encomendó (Técnica, Territorial…), no el nombre del gerente
-            'asignadasPor' => $asignadas->groupBy(fn ($a) => $a->creator?->areaLabel() ?? '—')->map->count()->sortDesc(),
+            'asignadasPor' => $asignadas->groupBy(fn ($a) => $a->creator?->asignadorLabel() ?? '—')->map->count()->sortDesc(),
             'byStatus' => $byStatus,
             'cumplimiento' => $effective > 0 ? round($concluded->count() / $effective * 100, 1) : null,
             'overdue' => $overdue->sortBy('end_date')->values(),

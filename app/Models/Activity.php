@@ -105,8 +105,9 @@ class Activity extends Model
     }
 
     /**
-     * Quién la asignó, como lo debe ver $viewer: el encargado solo ve el puesto («Asignada por
-     * Territorial»); gerentes y admin ven el nombre con su puesto. Null si se la cargó la misma persona.
+     * Quién la asignó, como lo debe ver $viewer: el encargado solo ve el puesto («Asignado por
+     * Coordinador General», «Asignado por Coordinación Territorial»); gerentes y admin ven el
+     * nombre con ese puesto. Null si se la cargó la misma persona.
      */
     public function assignedByText(User $viewer): ?string
     {
@@ -114,7 +115,9 @@ class Activity extends Model
             return null;
         }
 
-        return 'Asignada por '.($viewer->selfAssignOnly() ? $this->creator->areaLabel() : $this->creator->nameWithPuesto());
+        return 'Asignado por '.($viewer->selfAssignOnly()
+            ? $this->creator->asignadorLabel()
+            : $this->creator->name.' ('.$this->creator->asignadorLabel().')');
     }
 
     /** Quién la marcó, como lo debe ver $viewer (el encargado ve el puesto, no el nombre). */

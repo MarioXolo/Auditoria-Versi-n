@@ -5,7 +5,7 @@
 @section('header')
     <div>
         <h1 class="text-2xl font-semibold">Mi perfil</h1>
-        <p class="text-sm text-slate-500">{{ $user->email }} · {{ $user->role->label() }}{{ $user->team ? ' · '.$user->team->name : '' }}</p>
+        <p class="text-sm text-slate-500">{{ $user->email }} · {{ $user->puestoLabel() }}{{ $user->team ? ' · '.$user->team->name : '' }}</p>
     </div>
 @endsection
 

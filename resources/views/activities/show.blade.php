@@ -217,8 +217,9 @@
                     'Tipo' => $activity->type?->name,
                     'Comunidad' => $activity->community?->name,
                     'Asignada a' => $activity->assignee?->name.($activity->assignee?->folio_number ? ' · '.$activity->assignee->folioLabel() : ''),
-                    ($activity->isSelfAssigned() ? 'Cargada por' : 'Asignada por') => $activity->isSelfAssigned() ? $activity->creator?->name
-                        : (auth()->user()->selfAssignOnly() ? $activity->creator?->areaLabel() : $activity->creator?->nameWithPuesto()),
+                    ($activity->isSelfAssigned() ? 'Cargada por' : 'Asignado por') => $activity->isSelfAssigned() ? $activity->creator?->name
+                        : (auth()->user()->selfAssignOnly() ? $activity->creator?->asignadorLabel()
+                            : ($activity->creator ? $activity->creator->name.' ('.$activity->creator->asignadorLabel().')' : null)),
                     'Fecha de inicio' => $activity->start_date->format('d/m/Y'),
                     'Fecha de fin' => $activity->end_date->format('d/m/Y'),
                     'Creada' => $activity->created_at->format('d/m/Y H:i'),

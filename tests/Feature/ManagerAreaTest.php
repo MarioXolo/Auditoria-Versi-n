@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 /**
  * Debajo del administrador hay 4 puestos fijos. El encargado solo ve el puesto del gerente
- * que le asignó o le aprobó una actividad («Asignada por Territorial», «Aprobada por Territorial»).
+ * que le asignó o le aprobó una actividad («Asignado por Coordinación Territorial», «Aprobada por Territorial»).
  */
 class ManagerAreaTest extends TestCase
 {
@@ -29,8 +29,8 @@ class ManagerAreaTest extends TestCase
 
         // El encargado: puesto, nunca el nombre
         $this->actingAs($enc)->get("/activities/{$a->id}")->assertOk()
-            ->assertSee('Asignada por Secretaría Técnica')->assertSee('No completada · marcada por Secretaría Técnica')->assertDontSee('Juanita Pérez');
-        $this->actingAs($enc)->get('/activities')->assertSee('Asignada por Secretaría Técnica')->assertDontSee('Juanita Pérez');
+            ->assertSee('Asignado por Secretaría Técnica')->assertSee('No completada · marcada por Secretaría Técnica')->assertDontSee('Juanita Pérez');
+        $this->actingAs($enc)->get('/activities')->assertSee('Asignado por Secretaría Técnica')->assertDontSee('Juanita Pérez');
 
         // El gerente sí ve el nombre (y el puesto)
         $this->actingAs($juanita)->get("/activities/{$a->id}")->assertSee('Juanita Pérez (Secretaría Técnica)');
@@ -49,7 +49,7 @@ class ManagerAreaTest extends TestCase
         $this->actingAs($eduardo)->post("/activities/{$a->id}/marcar", ['marca' => 'concluido'])->assertRedirect();
 
         $this->actingAs($enc)->get("/activities/{$a->id}")->assertOk()
-            ->assertSee('Asignada por Territorial')->assertSee('Aprobada por Territorial')->assertDontSee('Eduardo Ruiz');
+            ->assertSee('Asignado por Coordinación Territorial')->assertSee('Aprobada por Territorial')->assertDontSee('Eduardo Ruiz');
         $this->actingAs($enc)->get('/activities')->assertSee('Aprobada por Territorial')->assertDontSee('Eduardo Ruiz');
         $this->actingAs($eduardo)->get("/activities/{$a->id}")->assertSee('Aprobada por ti');
     }

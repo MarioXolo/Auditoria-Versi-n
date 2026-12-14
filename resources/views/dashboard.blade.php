@@ -292,7 +292,7 @@
                         <tr class="hover:bg-slate-50">
                             <td class="table-cell">
                                 <a href="{{ route('activities.index', ['assigned_to' => $row->user->id]) }}" class="font-medium whitespace-nowrap text-slate-900 hover:text-brand-600">{{ $row->user->name }}</a>
-                                <span class="block text-xs whitespace-nowrap text-slate-500">{{ $row->user->role->label() }}{{ $row->user->folioLabel() ? ' · '.$row->user->folioLabel() : '' }}</span>
+                                <span class="block text-xs whitespace-nowrap text-slate-500">{{ $row->user->puestoLabel() }}{{ $row->user->folioLabel() ? ' · '.$row->user->folioLabel() : '' }}</span>
                             </td>
                             <td class="table-cell text-right font-medium tabular-nums">{{ $row->assigned }}<span class="block text-xs font-normal text-slate-500">{{ $row->propias }} propias</span></td>
                             <td class="table-cell text-right tabular-nums">{{ $row->completed }}</td>

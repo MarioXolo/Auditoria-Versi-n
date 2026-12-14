@@ -141,7 +141,7 @@
                             <tr @class(['bg-rose-50/50' => ! $record])>
                                 <td class="table-cell">
                                     <span class="font-medium text-slate-900">{{ $row['user']->name }}</span>
-                                    <span class="block text-xs text-slate-500">{{ $row['user']->role->label() }}</span>
+                                    <span class="block text-xs text-slate-500">{{ $row['user']->puestoLabel() }}</span>
                                 </td>
                                 @if ($record)
                                     <td class="table-cell tabular-nums">{{ $record->check_in_at?->format('H:i') ?? '—' }}</td>
