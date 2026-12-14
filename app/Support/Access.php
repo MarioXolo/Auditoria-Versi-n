@@ -37,7 +37,7 @@ final class Access
         'sectores' => ['18. Sectores', 'Organizaciones, líderes, postura y fiestas patronales.'],
         'agenda' => ['20. Agenda IEEQ', '«Revisar» = registrar si ya se reportó, folio y estatus.'],
         'minutas' => ['Minutas', 'Minutas de reunión.'],
-        'organigrama' => ['19. Organigrama', 'Solo lo ve el administrador, aunque el perfil lo incluya.'],
+        'organigrama' => ['19. Organigrama', 'Lo ven el administrador y los gerentes, menos Agenda del Presidente. Solo el administrador lo cambia.'],
         'catalogos' => ['Catálogos', 'Tipos de actividad, comunidades y secciones electorales.'],
     ];
 

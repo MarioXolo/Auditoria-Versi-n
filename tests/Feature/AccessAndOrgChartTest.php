@@ -72,7 +72,7 @@ class AccessAndOrgChartTest extends TestCase
         $this->actingAs($analisis)->get($this->url('/estrategia/mitines/nuevo'))->assertForbidden();
         $this->actingAs($analisis)->post($this->url('/actores'), ['nombre' => 'X'])->assertForbidden();
         $this->actingAs($analisis)->get('/minutas')->assertForbidden();
-        // El Organigrama solo lo ve el administrador, aunque el perfil lo incluya y tenga el puesto Coordinación
+        // Los usuarios de abajo no ven el Organigrama, aunque el perfil lo incluya y tengan un puesto
         $this->actingAs($analisis)->get('/organigrama')->assertForbidden();
         $analisis->update(['area' => 'Coordinación']);
         $this->actingAs($analisis->fresh())->get('/organigrama')->assertForbidden();
