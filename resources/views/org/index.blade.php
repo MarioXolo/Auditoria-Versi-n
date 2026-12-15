@@ -41,6 +41,7 @@
     </style>
 
     @php $roots = $children[0] ?? collect(); @endphp
+    @if ($verGeneral)
     <section class="card mb-6 overflow-hidden" id="org-general">
         @if ($roots->isNotEmpty())
             <h2 class="border-b border-slate-200 px-5 py-4 font-semibold">Organigrama de {{ $roots->count() === 1 ? $roots->first()->puesto : 'la campaña' }}</h2>
@@ -57,6 +58,7 @@
             @endif
         </div>
     </section>
+    @endif
 
     {{-- Cada quien con su organigrama aparte (Coordinación Territorial): su propio árbol --}}
     @foreach ($aparte as $jefe)
@@ -130,5 +132,15 @@
 <script>
     // En el celular el organigrama se desplaza de lado: que abra centrado en quien está arriba
     document.querySelectorAll('[data-org-scroll]').forEach((el) => { el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; });
+    // «Ver organigrama de Coordinación Territorial»: despliega o esconde su equipo dentro del general
+    document.querySelectorAll('[data-org-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const team = document.getElementById(btn.dataset.orgToggle);
+            const abrir = team.style.display === 'none';
+            team.style.display = abrir ? '' : 'none';
+            btn.textContent = abrir ? btn.dataset.ocultar : btn.dataset.ver;
+            btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+        });
+    });
 </script>
 @endpush

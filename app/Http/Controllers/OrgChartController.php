@@ -17,16 +17,35 @@ use Illuminate\View\View;
  */
 class OrgChartController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $members = OrgMember::with(['team:id,name', 'section:id,clave', 'user.accessProfile:id,name', 'jefe:id,nombre'])
             ->orderBy('orden')->orderBy('nombre')->get();
+        $me = $request->user();
+        // Quienes tienen su organigrama aparte (Coordinación Territorial): su equipo se dibuja abajo
+        $aparte = $members->where('organigrama_aparte', true)->values();
+        $verGeneral = true;
+        $desplegarAparte = false;
+
+        if ($me->veSoloOrganigramaAparte()) {
+            // Eduardo (Territorial): solo el organigrama de Coordinación Territorial, sin el general
+            $suyo = $aparte->where('user_id', $me->id)->values();
+            $aparte = $suyo->isNotEmpty() ? $suyo : $aparte;
+            $ids = $aparte->flatMap(fn ($jefe) => OrgMember::descendantIds($jefe->id))->unique()->all();
+            $members = $members->whereIn('id', $ids)->values();
+            $verGeneral = false;
+        } elseif ($me->despliegaOrganigramaAparte()) {
+            // Juan Mena (Coordinación): el equipo de Territorial se despliega en el recuadro de Eduardo, sin repetirlo abajo
+            $aparte = collect();
+            $desplegarAparte = true;
+        }
 
         return view('org.index', [
             'members' => $members,
             'children' => $members->groupBy(fn ($m) => $m->reporta_a_id ?? 0),
-            // Quienes tienen su organigrama aparte (Coordinación Territorial): su equipo se dibuja abajo
-            'aparte' => $members->where('organigrama_aparte', true)->values(),
+            'aparte' => $aparte,
+            'verGeneral' => $verGeneral,
+            'desplegarAparte' => $desplegarAparte,
             'servidores' => $members->where('servidor_publico', true),
             'teams' => Team::orderBy('name')->get(['id', 'name']),
             'sections' => Section::with('community:id,name')->orderBy('clave')->get(),

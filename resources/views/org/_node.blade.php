@@ -14,7 +14,18 @@
             <span class="mt-1 inline-block rounded bg-rose-600 px-1.5 text-[10px] font-semibold text-white">⚠ Servidor público</span>
         @endif
     </a>
-    @if ($m->organigrama_aparte && empty($soloEquipo))
+    @if ($m->organigrama_aparte && empty($soloEquipo) && ! empty($desplegarAparte))
+        @if (($children[$m->id] ?? collect())->isNotEmpty())
+            <button type="button" data-org-toggle="team-{{ $m->id }}" aria-expanded="false"
+                data-ver="Ver organigrama de {{ $m->puesto }} ▾" data-ocultar="Ocultar organigrama de {{ $m->puesto }} ▴"
+                class="mx-auto mt-1 block text-[11px] font-medium text-brand-700 hover:underline">Ver organigrama de {{ $m->puesto }} ▾</button>
+            <ul id="team-{{ $m->id }}" style="display: none">
+                @foreach ($children[$m->id] as $child)
+                    @include('org._node', ['m' => $child, 'soloEquipo' => false])
+                @endforeach
+            </ul>
+        @endif
+    @elseif ($m->organigrama_aparte && empty($soloEquipo))
         <a href="#org-{{ $m->id }}" class="mt-1 block text-[11px] font-medium text-brand-700 hover:underline">Ver su organigrama ↓</a>
     @elseif (($children[$m->id] ?? collect())->isNotEmpty())
         <ul>

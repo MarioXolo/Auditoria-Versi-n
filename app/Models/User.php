@@ -194,6 +194,22 @@ class User extends Authenticatable
     /** Puestos que asignan actividades a las personas de su organigrama de Coordinación General. */
     public const PUESTOS_CON_ORGANIGRAMA = ['Coordinación'];
 
+    /** Puestos que en el Organigrama ven solo el organigrama aparte que encabezan (Coordinación Territorial), sin el general. */
+    public const PUESTOS_SOLO_ORGANIGRAMA_APARTE = ['Territorial'];
+
+    /** Puestos que ven el organigrama aparte desplegado dentro del general, sin repetirlo abajo (Coordinación). */
+    public const PUESTOS_ORGANIGRAMA_APARTE_DESPLEGABLE = ['Coordinación'];
+
+    public function veSoloOrganigramaAparte(): bool
+    {
+        return $this->role === Role::Gerente && in_array($this->area, self::PUESTOS_SOLO_ORGANIGRAMA_APARTE, true);
+    }
+
+    public function despliegaOrganigramaAparte(): bool
+    {
+        return $this->role === Role::Gerente && in_array($this->area, self::PUESTOS_ORGANIGRAMA_APARTE_DESPLEGABLE, true);
+    }
+
     /** Módulos de permisos que forman el Cuaderno Maestro, más Minutas. El Organigrama queda fuera. */
     public const MODULOS_CUADERNO_Y_MINUTAS = ['cuaderno', 'promotores', 'votantes', 'estrategia', 'diad', 'apoyo', 'cuartos',
         'mensajes', 'estadisticas', 'cierre', 'sectores', 'agenda', 'minutas'];
