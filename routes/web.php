@@ -7,6 +7,7 @@ use App\Http\Controllers\AccessProfileController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\OrgChartController;
 use App\Http\Controllers\PresidentAgendaController;
+use App\Http\Controllers\RutaElectoralController;
 use App\Http\Controllers\Campaigns\CampaignController;
 use App\Http\Controllers\Campaigns\KpiController;
 use App\Http\Controllers\Campaigns\PromoterController;
@@ -75,6 +76,9 @@ Route::middleware(['auth', 'active', 'solo.agenda'])->group(function () {
 
     // Calendario de actividades (cada quien ve lo que su rol le permite); se imprime a PDF desde el navegador
     Route::get('/calendario', CalendarController::class)->name('calendar.index');
+
+    // Ruta de la candidatura PEL 2026-2027: solo usuarios con el permiso marcado (Mario y Juan Mena)
+    Route::get('/ruta-electoral', RutaElectoralController::class)->name('ruta.index');
 
     // Asistencia (checador): solo el administrador. No interviene en ningún indicador.
     Route::middleware('role:admin')->group(function () {

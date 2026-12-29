@@ -136,6 +136,11 @@
                 <span class="rounded bg-rose-600 px-1.5 text-white">vencido</span>
             </span>
         @endif
+        @if ($ruta->isNotEmpty())
+            <a href="{{ route('ruta.index') }}" class="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:underline">
+                <span class="rounded bg-rose-600 px-1.5 text-white">🗳</span> Ruta electoral PEL 2026-2027
+            </a>
+        @endif
         <span class="ml-auto inline-flex gap-4">
             <span>Cumplimiento <strong class="tabular-nums">{{ $cumplimiento !== null ? $cumplimiento.'%' : '—' }}</strong></span>
             <span @class(['font-semibold text-rose-600' => $overdue > 0])>Vencidas <strong class="tabular-nums">{{ $overdue }}</strong></span>
@@ -156,6 +161,7 @@
                         $list = $days[$day->toDateString()] ?? collect();
                         $dayEvents = $events[$day->toDateString()] ?? collect();
                         $dayFiestas = $fiestas[$day->toDateString()] ?? collect();
+                        $dayRuta = $ruta[$day->toDateString()] ?? collect();
                         $inMonth = $day->month === $month->month;
                     @endphp
                     <div @class([
@@ -173,6 +179,10 @@
                                 <span class="text-[10px] text-slate-400 tabular-nums">{{ $list->count() }}</span>
                             @endif
                         </div>
+                        @foreach ($dayRuta as $r)
+                            <a href="{{ route('ruta.index') }}#{{ $r['clave'] }}" title="Ruta electoral · {{ $r['titulo'] }} · {{ $r['detalle'] }}"
+                               class="mb-1 block rounded px-1.5 py-0.5 text-[11px] leading-tight font-medium hover:brightness-95 print:text-[8px] {{ $rutaTipos[$r['tipo']]['chip'] }}">🗳 <span class="block truncate print:whitespace-normal">{{ $r['titulo'] }}</span></a>
+                        @endforeach
                         @foreach ($dayFiestas as $fi)
                             <a href="{{ route('campaigns.strategy.edit', [$fi->campaign_id, 'sectores', $fi]) }}" title="Fiesta patronal · {{ $fi->dato('organizacion') }}" class="mb-1 block truncate rounded bg-violet-100 px-1.5 py-0.5 text-[11px] font-medium text-violet-800 hover:brightness-95">⛪ {{ $fi->dato('fiesta') ?: 'Fiesta patronal' }}{{ $fi->community ? ' · '.$fi->community->name : '' }}</a>
                         @endforeach
@@ -217,14 +227,17 @@
 
     {{-- Agenda en celular --}}
     <div class="space-y-3 md:hidden print:hidden">
-        @forelse (collect(array_fill_keys(array_unique([...array_keys($days), ...$events->keys()->all(), ...$fiestas->keys()->all()]), null))->sortKeys() as $date => $_)
-            @php $d = \Carbon\Carbon::parse($date); $list = $days[$date] ?? collect(); $dayEvents = $events[$date] ?? collect(); $dayFiestas = $fiestas[$date] ?? collect(); @endphp
+        @forelse (collect(array_fill_keys(array_unique([...array_keys($days), ...$events->keys()->all(), ...$fiestas->keys()->all(), ...$ruta->keys()->all()]), null))->sortKeys() as $date => $_)
+            @php $d = \Carbon\Carbon::parse($date); $list = $days[$date] ?? collect(); $dayEvents = $events[$date] ?? collect(); $dayFiestas = $fiestas[$date] ?? collect(); $dayRuta = $ruta[$date] ?? collect(); @endphp
             @continue($d->month !== $month->month)
             <section class="card overflow-hidden">
                 <h2 @class(['px-4 py-2 text-sm font-semibold', 'bg-brand-600 text-white' => $d->isToday(), 'bg-slate-50' => ! $d->isToday()])>
                     {{ ucfirst($d->translatedFormat('l j \d\e F')) }}
                 </h2>
                 <ul class="divide-y divide-slate-100">
+                    @foreach ($dayRuta as $r)
+                        <li><a href="{{ route('ruta.index') }}#{{ $r['clave'] }}" class="block px-4 py-2.5 text-sm"><span class="badge {{ $rutaTipos[$r['tipo']]['chip'] }}">🗳 Ruta electoral</span> {{ $r['titulo'] }}</a></li>
+                    @endforeach
                     @foreach ($dayFiestas as $fi)
                         <li><a href="{{ route('campaigns.strategy.edit', [$fi->campaign_id, 'sectores', $fi]) }}" class="block px-4 py-2.5 text-sm"><span class="badge bg-violet-100 text-violet-800">⛪ Fiesta patronal</span> {{ $fi->dato('fiesta') }} · {{ $fi->dato('organizacion') }}{{ $fi->community ? ' · '.$fi->community->name : '' }}</a></li>
                     @endforeach

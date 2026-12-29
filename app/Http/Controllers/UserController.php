@@ -119,6 +119,7 @@ class UserController extends Controller
         ]);
 
         $data['active'] = $request->boolean('active');
+        $data['ve_ruta_electoral'] = $request->boolean('ve_ruta_electoral');
         $data['access_profile_id'] ??= null;
         // Solo los gerentes llevan puesto
         $data['area'] = $data['role'] === Role::Gerente->value && filled($data['area'] ?? null) ? $data['area'] : null;

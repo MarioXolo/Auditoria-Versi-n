@@ -60,6 +60,15 @@
         @endif
     </div>
 
+    <div class="sm:col-span-2">
+        <label class="flex items-center gap-2 text-sm">
+            <input type="hidden" name="ve_ruta_electoral" value="0">
+            <input type="checkbox" name="ve_ruta_electoral" value="1" @checked(old('ve_ruta_electoral', $user->ve_ruta_electoral ?? false)) class="size-4 rounded border-slate-300">
+            Ve la Ruta electoral (calendario de la candidatura PEL 2026-2027)
+        </label>
+        <p class="mt-1 text-xs text-slate-500">Es un permiso aparte del rol: los demás usuarios, administradores incluidos, no la ven si no lo tienen marcado.</p>
+    </div>
+
     <div class="border-t border-slate-200 pt-5 sm:col-span-2">
         <p class="text-sm font-medium">{{ $user->exists ? 'Cambiar contraseña' : 'Contraseña' }}</p>
         @if ($user->exists)

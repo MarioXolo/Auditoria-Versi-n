@@ -27,6 +27,7 @@ class User extends Authenticatable
         'folio_number',
         'phone',
         'active',
+        've_ruta_electoral',
     ];
 
     protected $hidden = [
@@ -43,6 +44,7 @@ class User extends Authenticatable
             'folio_number' => 'integer',
             'team_id' => 'integer',
             'active' => 'boolean',
+            've_ruta_electoral' => 'boolean',
         ];
     }
 
@@ -218,6 +220,15 @@ class User extends Authenticatable
     public function puedeVerAgendaPresidente(): bool
     {
         return $this->isAdmin() || ($this->isGerente() && ! in_array($this->area, self::PUESTOS_SIN_CUADERNO, true));
+    }
+
+    /**
+     * ¿Ve la Ruta electoral (calendario de la candidatura PEL 2026-2027)? Permiso por usuario, no por rol:
+     * solo quien lo tenga marcado en Usuarios (Mario y Juan Mena), aunque sea administrador.
+     */
+    public function veRutaElectoral(): bool
+    {
+        return $this->active && $this->ve_ruta_electoral;
     }
 
     /** Puesto que solo ve la Agenda del Presidente y solo asigna actividades ahí. */

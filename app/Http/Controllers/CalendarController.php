@@ -74,6 +74,9 @@ class CalendarController extends Controller
                 ->groupBy(fn ($e) => $e->fecha->toDateString())
             : collect();
 
+        // Ruta electoral PEL 2026-2027: solo quien tenga ese permiso (Mario y Juan Mena)
+        $ruta = $user->veRutaElectoral() ? \App\Support\RutaElectoral::porDia($from, $to) : collect();
+
         // Semanas de lunes a domingo que cubren el mes
         $weeks = collect();
         for ($d = $from->startOfWeek(CarbonInterface::MONDAY); $d->lte($to->endOfWeek(CarbonInterface::SUNDAY)); $d = $d->addWeek()) {
@@ -95,6 +98,8 @@ class CalendarController extends Controller
             'days' => $days,
             'events' => $events,
             'fiestas' => $fiestas,
+            'ruta' => $ruta,
+            'rutaTipos' => \App\Support\RutaElectoral::TIPOS,
             'activities' => $activities,
             'summary' => $summary,
             'total' => $total,
