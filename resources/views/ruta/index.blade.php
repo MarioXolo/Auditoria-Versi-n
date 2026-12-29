@@ -8,7 +8,7 @@
         <p class="text-sm text-slate-500">Proceso Electoral Local 2026-2027 · Querétaro · enero a julio de 2027. Solo la ven los usuarios con este permiso.</p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-        <a href="{{ route('calendar.index', ['mes' => '2027-01']) }}" class="btn btn-secondary">Ver en el calendario</a>
+        <a href="#calendario" class="btn btn-secondary">Ver calendario</a>
         <button type="button" onclick="window.print()" class="btn btn-primary">Imprimir / PDF</button>
     </div>
 @endsection
@@ -21,6 +21,72 @@
             <span class="font-medium">{{ $proxima['titulo'] }}</span>
         </div>
     @endif
+
+    {{-- Calendario mensual de la ruta (enero a julio de 2027) --}}
+    @php $titulo = ucfirst($mes->translatedFormat('F Y')); @endphp
+    <section id="calendario" class="mb-6">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-semibold">Calendario · {{ $titulo }}</h2>
+            <div class="flex items-center gap-2 print:hidden">
+                @if ($mesAnterior)
+                    <a href="{{ route('ruta.index', ['mes' => $mesAnterior->format('Y-m')]) }}#calendario" class="btn btn-secondary px-3" aria-label="Mes anterior">←</a>
+                @endif
+                <span class="min-w-36 text-center font-semibold">{{ $titulo }}</span>
+                @if ($mesSiguiente)
+                    <a href="{{ route('ruta.index', ['mes' => $mesSiguiente->format('Y-m')]) }}#calendario" class="btn btn-secondary px-3" aria-label="Mes siguiente">→</a>
+                @endif
+            </div>
+        </div>
+        <div class="mb-3 flex flex-wrap gap-2 text-xs">
+            @foreach ($tipos as $t)
+                <span class="badge {{ $t['chip'] }}">{{ $t['label'] }}</span>
+            @endforeach
+        </div>
+
+        {{-- Cuadrícula (escritorio e impresión) --}}
+        <div class="hidden overflow-hidden rounded-xl border border-slate-300 bg-white md:block print:block">
+            <div class="grid grid-cols-7 border-b border-slate-300 bg-slate-50 text-center text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                @foreach (['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] as $nombre)
+                    <div class="py-2">{{ $nombre }}</div>
+                @endforeach
+            </div>
+            @foreach ($semanas as $semana)
+                <div class="grid grid-cols-7 border-b border-slate-200 last:border-b-0 print:break-inside-avoid">
+                    @foreach ($semana as $dia)
+                        @php $enMes = $dia->month === $mes->month; @endphp
+                        <div @class(['min-h-28 border-r border-slate-200 p-1.5 last:border-r-0', 'bg-slate-50/80' => ! $enMes])>
+                            <span @class([
+                                'mb-1 grid size-6 place-items-center rounded-full text-xs font-semibold',
+                                'bg-brand-600 text-white' => $dia->isToday(),
+                                'text-slate-800' => $enMes && ! $dia->isToday(),
+                                'text-slate-400' => ! $enMes,
+                            ])>{{ $dia->day }}</span>
+                            @foreach ($marcas[$dia->toDateString()] ?? [] as $r)
+                                <a href="#{{ $r['clave'] }}" title="{{ $r['titulo'] }} · {{ $r['detalle'] }}"
+                                   class="mb-1 block rounded px-1.5 py-0.5 text-[11px] leading-tight font-medium hover:brightness-95 {{ $tipos[$r['tipo']]['chip'] }}">{{ $r['titulo'] }}</a>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
+            @endforeach
+        </div>
+
+        {{-- En celular: solo los días con fecha --}}
+        <div class="card overflow-hidden md:hidden print:hidden">
+            <ul class="divide-y divide-slate-100">
+                @forelse ($marcas->sortKeys() as $fecha => $lista)
+                    @foreach ($lista as $r)
+                        <li class="flex items-center gap-3 px-4 py-2.5 text-sm">
+                            <span class="w-24 shrink-0 font-semibold">{{ \Carbon\Carbon::parse($fecha)->translatedFormat('j \d\e F') }}</span>
+                            <span class="badge {{ $tipos[$r['tipo']]['chip'] }}">{{ $r['titulo'] }}</span>
+                        </li>
+                    @endforeach
+                @empty
+                    <li class="px-4 py-6 text-center text-sm text-slate-500">Sin fechas de la ruta en {{ $titulo }}.</li>
+                @endforelse
+            </ul>
+        </div>
+    </section>
 
     {{-- La ruta en una sola vista --}}
     <section class="card mb-6 overflow-hidden">

@@ -104,6 +104,24 @@ class RutaElectoralTest extends TestCase
             ->assertDontSee('Jornada electoral');
     }
 
+    public function test_ruta_page_has_its_own_month_calendar(): void
+    {
+        $juan = User::factory()->role('gerente')->create(['area' => 'Coordinación', 've_ruta_electoral' => true]);
+
+        // hoy (dic 2026) está antes de la ruta: abre en enero de 2027
+        $this->actingAs($juan)->get('/ruta-electoral')->assertOk()
+            ->assertSee('Calendario · Enero 2027')
+            ->assertSee('Inicia: Precampaña (30 días)');
+
+        $this->actingAs($juan)->get('/ruta-electoral?mes=2027-06')->assertOk()
+            ->assertSee('Calendario · Junio 2027')
+            ->assertSee('Inicia: Veda electoral')
+            ->assertSee('Termina: Campaña (45 días)');
+
+        // fuera de la ruta vuelve a enero
+        $this->actingAs($juan)->get('/ruta-electoral?mes=2027-09')->assertOk()->assertSee('Calendario · Enero 2027');
+    }
+
     public function test_admin_can_give_and_take_the_permission_in_users(): void
     {
         $admin = User::factory()->role('admin')->create();
