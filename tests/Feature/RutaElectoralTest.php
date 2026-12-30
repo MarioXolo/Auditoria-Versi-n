@@ -55,11 +55,13 @@ class RutaElectoralTest extends TestCase
         $juan = User::factory()->role('gerente')->create(['name' => 'Juan Mena', 'area' => 'Coordinación', 've_ruta_electoral' => true]);
 
         foreach ([$admin, $juan] as $user) {
-            $this->actingAs($user)->get('/ruta-electoral')->assertOk()
-                ->assertSee('Ruta de la candidatura a la Presidencia Municipal')
+            $this->actingAs($user)->get('/ruta-electoral?mes=2027-06')->assertOk()
+                ->assertSee('Ruta electoral')
                 ->assertSee('Jornada electoral')
-                ->assertSee('19 abr – 2 jun')
-                ->assertSee('Veda electoral');
+                ->assertSee('Veda electoral')
+                // pedido del cliente: solo el calendario, sin obligaciones ni líneas rojas
+                ->assertDontSee('Líneas rojas')
+                ->assertDontSee('Lista de verificación');
             $this->actingAs($user)->get('/calendario')->assertOk()->assertSee(route('ruta.index'), false);
         }
     }
@@ -96,11 +98,12 @@ class RutaElectoralTest extends TestCase
 
         $this->actingAs($juan)->get('/calendario?mes=2027-06')->assertOk()
             ->assertSee('Jornada electoral')
-            ->assertSee('Inicia: Veda electoral')
-            ->assertSee('Termina: Campaña (45 días)');
+            ->assertSee('Veda electoral')
+            ->assertSee('Campaña (45 días)');
 
         $this->actingAs($juan)->get('/calendario?mes=2027-01')->assertOk()
-            ->assertSee('Inicia: Precampaña (30 días)')
+            ->assertSee('Topes de gasto (IEEQ)')
+            ->assertSee('Precampaña')
             ->assertDontSee('Jornada electoral');
     }
 
@@ -110,16 +113,17 @@ class RutaElectoralTest extends TestCase
 
         // hoy (dic 2026) está antes de la ruta: abre en enero de 2027
         $this->actingAs($juan)->get('/ruta-electoral')->assertOk()
-            ->assertSee('Calendario · Enero 2027')
-            ->assertSee('Inicia: Precampaña (30 días)');
+            ->assertSee('Enero 2027')
+            ->assertSee('Topes de gasto (IEEQ)')
+            ->assertSee('Precampaña');
 
         $this->actingAs($juan)->get('/ruta-electoral?mes=2027-06')->assertOk()
-            ->assertSee('Calendario · Junio 2027')
-            ->assertSee('Inicia: Veda electoral')
-            ->assertSee('Termina: Campaña (45 días)');
+            ->assertSee('Junio 2027')
+            ->assertSee('Veda electoral')
+            ->assertSee('Campaña (45 días)');
 
         // fuera de la ruta vuelve a enero
-        $this->actingAs($juan)->get('/ruta-electoral?mes=2027-09')->assertOk()->assertSee('Calendario · Enero 2027');
+        $this->actingAs($juan)->get('/ruta-electoral?mes=2027-09')->assertOk()->assertSee('Enero 2027');
     }
 
     public function test_admin_can_give_and_take_the_permission_in_users(): void
@@ -145,10 +149,18 @@ class RutaElectoralTest extends TestCase
         $this->assertSame(['2027-06-03', '2027-06-05'], [$f['veda']['inicio'], $f['veda']['fin']]);
         $this->assertSame('2027-06-06', $f['jornada']['inicio']);
         $this->assertSame('2027-07-06', $f['retiro-campana']['inicio']);
+        $this->assertCount(15, $f);
+
+        // cada actividad sale en todos los días que dura
+        $junio = RutaElectoral::porDia(\Carbon\CarbonImmutable::parse('2027-06-01'), \Carbon\CarbonImmutable::parse('2027-06-30'));
+        $this->assertSame(['campana'], $junio['2027-06-02']->pluck('clave')->all());
+        $this->assertSame(['veda'], $junio['2027-06-04']->pluck('clave')->all());
+        $this->assertFalse($junio->has('2027-06-07'));
+        $abril = RutaElectoral::porDia(\Carbon\CarbonImmutable::parse('2027-04-01'), \Carbon\CarbonImmutable::parse('2027-04-30'));
+        $this->assertSame(['representantes', 'campana'], $abril['2027-04-25']->pluck('clave')->all());
         $this->assertSame('2027-02-15', $f['informe-precampana']['inicio']);
         $this->assertSame('2027-05-06', $f['informe-campana']['inicio']);
         $this->assertSame('2027-03-08', $f['separacion']['inicio']);
-        $this->assertSame('2027-04-27', $f['sustitucion']['inicio']);
         // la campaña dura 45 días
         $this->assertSame(44, (int) Carbon::parse('2027-04-19')->diffInDays('2027-06-02'));
     }

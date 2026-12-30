@@ -180,7 +180,7 @@
                             @endif
                         </div>
                         @foreach ($dayRuta as $r)
-                            <a href="{{ route('ruta.index') }}#{{ $r['clave'] }}" title="Ruta electoral · {{ $r['titulo'] }} · {{ $r['detalle'] }}"
+                            <a href="{{ route('ruta.index', ['mes' => $month->format('Y-m')]) }}" title="Ruta electoral · {{ $r['titulo'] }} · {{ $r['rango'] }}"
                                class="mb-1 block rounded px-1.5 py-0.5 text-[11px] leading-tight font-medium hover:brightness-95 print:text-[8px] {{ $rutaTipos[$r['tipo']]['chip'] }}">🗳 <span class="block truncate print:whitespace-normal">{{ $r['titulo'] }}</span></a>
                         @endforeach
                         @foreach ($dayFiestas as $fi)
@@ -236,7 +236,7 @@
                 </h2>
                 <ul class="divide-y divide-slate-100">
                     @foreach ($dayRuta as $r)
-                        <li><a href="{{ route('ruta.index') }}#{{ $r['clave'] }}" class="block px-4 py-2.5 text-sm"><span class="badge {{ $rutaTipos[$r['tipo']]['chip'] }}">🗳 Ruta electoral</span> {{ $r['titulo'] }}</a></li>
+                        <li><a href="{{ route('ruta.index', ['mes' => $month->format('Y-m')]) }}" class="block px-4 py-2.5 text-sm"><span class="badge {{ $rutaTipos[$r['tipo']]['chip'] }}">🗳 Ruta electoral</span> {{ $r['titulo'] }}</a></li>
                     @endforeach
                     @foreach ($dayFiestas as $fi)
                         <li><a href="{{ route('campaigns.strategy.edit', [$fi->campaign_id, 'sectores', $fi]) }}" class="block px-4 py-2.5 text-sm"><span class="badge bg-violet-100 text-violet-800">⛪ Fiesta patronal</span> {{ $fi->dato('fiesta') }} · {{ $fi->dato('organizacion') }}{{ $fi->community ? ' · '.$fi->community->name : '' }}</a></li>

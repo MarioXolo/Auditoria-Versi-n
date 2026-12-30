@@ -9,7 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Ruta de la candidatura a la Presidencia Municipal (PEL 2026-2027). Solo la abren los usuarios
+ * Ruta de la candidatura a la Presidencia Municipal (PEL 2026-2027): calendario con las actividades
+ * en sus fechas (pedido del cliente, 30 dic: lo demás no). Solo la abren los usuarios
  * con el permiso «Ve la Ruta electoral» (Mario y Juan Mena); los demás reciben 403.
  */
 class RutaElectoralController extends Controller
@@ -17,12 +18,6 @@ class RutaElectoralController extends Controller
     public function __invoke(Request $request): View
     {
         abort_unless($request->user()?->veRutaElectoral(), 403, 'No tienes acceso a la Ruta electoral.');
-
-        $hoy = now()->toDateString();
-        $fechas = collect(RutaElectoral::fechas())->map(fn ($f) => $f + [
-            'rango' => RutaElectoral::rango($f),
-            'pasada' => ($f['fin'] ?? $f['inicio']) < $hoy,
-        ]);
 
         // Calendario mensual de la ruta (enero a julio de 2027). Abre en el mes actual si cae en la ruta.
         $primero = CarbonImmutable::create(2027, 1, 1);
@@ -41,12 +36,6 @@ class RutaElectoralController extends Controller
             'mesSiguiente' => $mes->lt($ultimo) ? $mes->addMonth() : null,
             'semanas' => $semanas,
             'marcas' => RutaElectoral::porDia($desde, $hasta),
-            'fechas' => $fechas,
-            'proxima' => $fechas->first(fn ($f) => ! $f['pasada']),
-            'etapas' => RutaElectoral::etapas(),
-            'lineasRojas' => RutaElectoral::lineasRojas(),
-            'fiscalizacion' => RutaElectoral::fiscalizacion(),
-            'verificacion' => RutaElectoral::verificacion(),
             'tipos' => RutaElectoral::TIPOS,
         ]);
     }
