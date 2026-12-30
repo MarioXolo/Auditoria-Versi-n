@@ -55,8 +55,9 @@ class RutaElectoralTest extends TestCase
         $juan = User::factory()->role('gerente')->create(['name' => 'Juan Mena', 'area' => 'Coordinación', 've_ruta_electoral' => true]);
 
         foreach ([$admin, $juan] as $user) {
-            $this->actingAs($user)->get('/ruta-electoral?mes=2027-06')->assertOk()
-                ->assertSee('Ruta electoral')
+            $this->actingAs($user)->get('/ruta-electoral')->assertOk()
+                ->assertSee('La ruta en una sola vista')
+                ->assertSee('Mes por mes')
                 ->assertSee('Jornada electoral')
                 ->assertSee('Veda electoral')
                 // pedido del cliente: solo el calendario, sin obligaciones ni líneas rojas
@@ -99,7 +100,7 @@ class RutaElectoralTest extends TestCase
         $this->actingAs($juan)->get('/calendario?mes=2027-06')->assertOk()
             ->assertSee('Jornada electoral')
             ->assertSee('Veda electoral')
-            ->assertSee('Campaña (45 días)');
+            ->assertSee('CAMPAÑA (45 días)');
 
         $this->actingAs($juan)->get('/calendario?mes=2027-01')->assertOk()
             ->assertSee('Topes de gasto (IEEQ)')
@@ -107,23 +108,27 @@ class RutaElectoralTest extends TestCase
             ->assertDontSee('Jornada electoral');
     }
 
-    public function test_ruta_page_has_its_own_month_calendar(): void
+    public function test_ruta_page_has_timeline_and_month_by_month_like_the_pdf(): void
     {
         $juan = User::factory()->role('gerente')->create(['area' => 'Coordinación', 've_ruta_electoral' => true]);
 
-        // hoy (dic 2026) está antes de la ruta: abre en enero de 2027
         $this->actingAs($juan)->get('/ruta-electoral')->assertOk()
-            ->assertSee('Enero 2027')
-            ->assertSee('Topes de gasto (IEEQ)')
-            ->assertSee('Precampaña');
+            ->assertSeeInOrder(['La ruta en una sola vista', 'Topes de gasto (IEEQ)', '1–13 ene', 'Precampaña', '14 ene – 12 feb', 'Retiro de propaganda de campaña', 'hasta 6 jul'])
+            ->assertSeeInOrder(['Mes por mes', 'Enero 2027', 'Febrero 2027', 'Marzo 2027', 'Abril 2027', 'Mayo 2027', 'Junio 2027', 'Julio 2027', 'Cómo leerlo']);
 
-        $this->actingAs($juan)->get('/ruta-electoral?mes=2027-06')->assertOk()
-            ->assertSee('Junio 2027')
-            ->assertSee('Veda electoral')
-            ->assertSee('Campaña (45 días)');
-
-        // fuera de la ruta vuelve a enero
-        $this->actingAs($juan)->get('/ruta-electoral?mes=2027-09')->assertOk()->assertSee('Enero 2027');
+        $meses = RutaElectoral::mesPorMes();
+        $dia = fn (int $mes, int $d) => collect($meses[$mes - 1]['semanas'])->flatten(1)->filter()->firstWhere('dia', $d);
+        $this->assertSame('jornada', $dia(6, 6)['relleno']);
+        $this->assertSame('veda', $dia(6, 4)['relleno']);
+        $this->assertSame('campana', $dia(4, 19)['relleno']);
+        $this->assertSame('retiro', $dia(2, 15)['relleno']);
+        $this->assertTrue($dia(2, 15)['clave']);
+        $this->assertSame('precampana', $dia(1, 20)['relleno']);
+        $this->assertNull($dia(3, 8)['relleno']);
+        $this->assertTrue($dia(3, 8)['clave']);
+        // enero de 2027 empieza en viernes
+        $this->assertSame([null, null, null, null], array_slice($meses[0]['semanas'][0], 0, 4));
+        $this->assertSame('JORNADA', $meses[5]['etiquetas'][6]);
     }
 
     public function test_admin_can_give_and_take_the_permission_in_users(): void
